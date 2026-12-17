@@ -22,7 +22,7 @@ vi.mock('@/store/projects', async importOriginal => ({
   pickProjectFolder: (owner?: unknown) => pickProjectFolder(owner)
 }))
 
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/tavishi'
 import { notify } from '@/store/notifications'
 import {
   $portalAgentProjects,

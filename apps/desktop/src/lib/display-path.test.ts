@@ -4,7 +4,7 @@ import { displayPath, displayProfilePath, normalizeDisplayPath, pathLeaf } from 
 
 describe('displayPath', () => {
   it('collapses a macOS home prefix to ~', () => {
-    expect(displayPath('/Users/brooklyn/www/hermes-agent')).toBe('~/www/hermes-agent')
+    expect(displayPath('/Users/brooklyn/www/tavishi-agent')).toBe('~/www/tavishi-agent')
     expect(displayPath('/Users/brooklyn')).toBe('~')
   })
 
@@ -40,24 +40,24 @@ describe('displayPath', () => {
 
 describe('pathLeaf', () => {
   it('returns the last segment', () => {
-    expect(pathLeaf('/Users/me/www/hermes-agent')).toBe('hermes-agent')
-    expect(pathLeaf('~/www/hermes-agent')).toBe('hermes-agent')
+    expect(pathLeaf('/Users/me/www/tavishi-agent')).toBe('tavishi-agent')
+    expect(pathLeaf('~/www/tavishi-agent')).toBe('tavishi-agent')
     expect(pathLeaf('/')).toBe('/')
   })
 })
 
 describe('displayProfilePath', () => {
   it('collapses the home the profile folder lives under, wherever that is', () => {
-    expect(displayProfilePath('/srv/sandbox/home/.hermes')).toBe('~/.hermes')
-    expect(displayProfilePath('/srv/sandbox/home/.hermes/profiles/ops')).toBe('~/.hermes/profiles/ops')
-    expect(displayProfilePath('C:\\Users\\me\\.hermes')).toBe('~/.hermes')
+    expect(displayProfilePath('/srv/sandbox/home/.tavishi')).toBe('~/.tavishi')
+    expect(displayProfilePath('/srv/sandbox/home/.tavishi/profiles/ops')).toBe('~/.tavishi/profiles/ops')
+    expect(displayProfilePath('C:\\Users\\me\\.tavishi')).toBe('~/.tavishi')
   })
 
   it('keeps every character of a dotted path', () => {
-    expect(displayProfilePath('/home/me/.cache/x/.hermes-custom')).toBe('~/.cache/x/.hermes-custom')
+    expect(displayProfilePath('/home/me/.cache/x/.tavishi-custom')).toBe('~/.cache/x/.tavishi-custom')
   })
 
-  it('leaves a custom HERMES_HOME outside a home untouched', () => {
-    expect(displayProfilePath('/opt/hermes')).toBe('/opt/hermes')
+  it('leaves a custom TAVISHI_HOME outside a home untouched', () => {
+    expect(displayProfilePath('/opt/tavishi')).toBe('/opt/tavishi')
   })
 })

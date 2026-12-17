@@ -107,9 +107,9 @@ describe("reloadForChunkLoadError", () => {
 describe("entryFromIndexHtml", () => {
   it("resolves the built module entry, base path included", () => {
     const html =
-      '<script>window.__HERMES_SESSION_TOKEN__="t";</script>' +
-      '<script type="module" crossorigin src="/hermes/assets/index-Bx1.js"></script>';
-    expect(entryFromIndexHtml(html, "https://host/hermes/sessions")).toBe("https://host/hermes/assets/index-Bx1.js");
+      '<script>window.__TAVISHI_SESSION_TOKEN__="t";</script>' +
+      '<script type="module" crossorigin src="/tavishi/assets/index-Bx1.js"></script>';
+    expect(entryFromIndexHtml(html, "https://host/tavishi/sessions")).toBe("https://host/tavishi/assets/index-Bx1.js");
     expect(entryFromIndexHtml("<p>gateway error</p>", "https://host/")).toBeNull();
   });
 });

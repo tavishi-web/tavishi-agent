@@ -13,12 +13,12 @@ vi.mock('@/app/chat/composer/focus', async importOriginal => ({
   requestComposerSubmit: submit
 }))
 
-const original = window.hermesDesktop
+const original = window.tavishiDesktop
 
 // The frame reads its file through the desktop bridge, as it does in the app.
 beforeEach(() => {
   submit.mockClear()
-  window.hermesDesktop = {
+  window.tavishiDesktop = {
     ...original,
     readFileText: async (path: string) => ({
       path,
@@ -29,7 +29,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
-  window.hermesDesktop = original
+  window.tavishiDesktop = original
 })
 
 async function mountFrame(target?: string) {
@@ -60,7 +60,7 @@ async function mountFrame(target?: string) {
       window.dispatchEvent(
         new MessageEvent('message', {
           source: iframe.contentWindow,
-          data: { type: 'hermes-inline-preview-size', token, ...size }
+          data: { type: 'tavishi-inline-preview-size', token, ...size }
         })
       )
     })
@@ -88,8 +88,8 @@ describe('inline preview widget intents', () => {
 
     await act(async () => {
       for (const data of [
-        { id: 1, prompt: 'refresh the chart', token, type: 'hermes-inline-preview-intent' },
-        { height: 437, token, type: 'hermes-inline-preview-size' }
+        { id: 1, prompt: 'refresh the chart', token, type: 'tavishi-inline-preview-intent' },
+        { height: 437, token, type: 'tavishi-inline-preview-size' }
       ]) {
         window.dispatchEvent(new MessageEvent('message', { data, source }))
       }
@@ -106,7 +106,7 @@ describe('inline preview widget intents', () => {
       window.dispatchEvent(
         new MessageEvent('message', {
           source: iframe.contentWindow,
-          data: { id: 1, prompt: 'refresh the chart', token, type: 'hermes-inline-preview-intent' }
+          data: { id: 1, prompt: 'refresh the chart', token, type: 'tavishi-inline-preview-intent' }
         })
       )
     })

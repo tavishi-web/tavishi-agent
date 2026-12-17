@@ -7,7 +7,7 @@ import { startSpeechStream, stopVoicePlayback } from './voice-playback'
 
 const synthesized = vi.hoisted(() => [] as string[])
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/tavishi', () => ({
   getApiRequestConnection: () => null,
   getApiRequestProfile: () => null,
   speakText: vi.fn()

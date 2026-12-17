@@ -37,8 +37,8 @@ function mount(target: string, surfaceId: string, key = 'draft-a') {
 }
 
 function bridge() {
-  window.hermesDesktop = {
-    ...window.hermesDesktop,
+  window.tavishiDesktop = {
+    ...window.tavishiDesktop,
     screenshot: {
       getSettings: vi.fn(),
       setEnabled: vi.fn(),
@@ -58,7 +58,7 @@ afterEach(() => {
   cleanup()
   listeners.clear()
   vi.clearAllMocks()
-  delete window.hermesDesktop.screenshot
+  delete window.tavishiDesktop.screenshot
   markActiveComposer('main')
 })
 

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run Python in this checkout's environment: `scripts/tavishi-python ARGS...`.
+#
+# A GitHub Actions job runs the interpreter setup-pm exported as TAVISHI_PYTHON,
+# so a recipe never re-runs setup on a runner. Anywhere else TAVISHI_PYTHON may
+# be inherited from a wrapped `tavishi` (a release venv without the dev tools),
+# so scripts/run-in-tavishi-env applies (and if stale, syncs) the environment
+# `source ./activate` gives a shell.
+set -euo pipefail
+
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ -z "${__TAVISHI_ACTIVATED:-}" ] && [ -n "${TAVISHI_PYTHON:-}" ] \
+    && [ -x "$TAVISHI_PYTHON" ]; then
+    exec "$TAVISHI_PYTHON" "$@"
+fi
+exec "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/run-in-tavishi-env" python "$@"

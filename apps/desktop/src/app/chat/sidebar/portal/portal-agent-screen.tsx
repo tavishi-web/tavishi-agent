@@ -1,21 +1,21 @@
-import { Codicon, host } from '@hermes/plugin-sdk'
+import { Codicon, host } from '@tavishi/plugin-sdk'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { RowButton } from '@/components/ui/row-button'
-import { $lastRoster, botSelectionKey } from '@/plugins/hermes-bots/data'
-import { botsText, useBots } from '@/plugins/hermes-bots/i18n'
-import { displayRequest, type DisplayThumbnail } from '@/plugins/hermes-bots/screen-connection'
-import { ScreenHero } from '@/plugins/hermes-bots/screen-hero'
-import { openBotScreen } from '@/plugins/hermes-bots/screen-open'
+import { $lastRoster, botSelectionKey } from '@/plugins/tavishi-bots/data'
+import { botsText, useBots } from '@/plugins/tavishi-bots/i18n'
+import { displayRequest, type DisplayThumbnail } from '@/plugins/tavishi-bots/screen-connection'
+import { ScreenHero } from '@/plugins/tavishi-bots/screen-hero'
+import { openBotScreen } from '@/plugins/tavishi-bots/screen-open'
 import {
   type PortalTone,
   screenBotOwnFirst,
   screenTonePhrase,
   useScreenPortalState
-} from '@/plugins/hermes-bots/screen-portal'
-import type { RosterRow } from '@/plugins/hermes-bots/types'
+} from '@/plugins/tavishi-bots/screen-portal'
+import type { RosterRow } from '@/plugins/tavishi-bots/types'
 import { notifyError } from '@/store/notifications'
 
 import { useBotModeLoaded } from '../simplified-bot-chat-row'

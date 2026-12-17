@@ -34,7 +34,7 @@ const SESSION_ID = 'scaled-chat'
 setThreadAtBottom(false, SESSION_ID)
 
 Object.assign(window, {
-  hermesDesktop: { zoom },
+  tavishiDesktop: { zoom },
   setTestZoom: zoom.setPercent
 })
 

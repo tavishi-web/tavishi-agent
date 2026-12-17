@@ -1,5 +1,5 @@
-import { JsonRpcGatewayClient } from '@hermes/shared'
-import type { GatewayEvent } from '@hermes/shared'
+import { JsonRpcGatewayClient } from '@tavishi/shared'
+import type { GatewayEvent } from '@tavishi/shared'
 import { describe, expect, it } from 'vitest'
 
 import { acceptExecutionEvent, executionAdmission } from './execution-authority'

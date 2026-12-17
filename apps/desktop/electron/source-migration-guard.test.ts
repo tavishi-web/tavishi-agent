@@ -17,7 +17,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-source-mig-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tavishi-source-mig-'))
   tempDirs.push(dir)
 
   return dir
@@ -53,15 +53,15 @@ function makeStableStamp(overrides: Partial<InstallStamp> = {}): InstallStamp {
 function makeInspection(overrides: Partial<SourceInspectionReport> = {}): SourceInspectionReport {
   return {
     found: true,
-    source_root: '/home/u/.hermes/hermes-agent',
+    source_root: '/home/u/.tavishi/tavishi-agent',
     detected_via: ['default_root', 'cli_shim'],
-    hermes_home: '/home/u/.hermes',
+    tavishi_home: '/home/u/.tavishi',
     git: {
       is_git_repo: true,
       is_worktree: false,
       is_clean: true,
       has_unpushed_commits: false,
-      origin_url: 'https://github.com/NousResearch/hermes-agent.git',
+      origin_url: 'https://github.com/tavishi-web/tavishi-agent.git',
       is_official_origin: true,
       branch: 'main',
       commit: '1111111111111',
@@ -87,12 +87,12 @@ function makeInspection(overrides: Partial<SourceInspectionReport> = {}): Source
       {
         kind: 'systemd_user',
         profile: 'default',
-        identifier: 'hermes-gateway.service',
-        path: '/home/u/.config/systemd/user/hermes-gateway.service',
+        identifier: 'tavishi-gateway.service',
+        path: '/home/u/.config/systemd/user/tavishi-gateway.service',
         enabled: true
       }
     ],
-    cli_shims: ['/home/u/.local/bin/hermes'],
+    cli_shims: ['/home/u/.local/bin/tavishi'],
     dangling_shims: [],
     gui_leftovers: [],
     stale_install_keys: [],
@@ -106,12 +106,12 @@ function makeMigrationResult(overrides: Partial<SourceMigrationExecutionResult> 
   return {
     ok: true,
     status: 'switched_only',
-    source_root: '/home/u/.hermes/hermes-agent',
+    source_root: '/home/u/.tavishi/tavishi-agent',
     deleted_checkout: false,
     stopped_pids: [12345],
-    removed_services: ['hermes-gateway.service'],
-    reregistered_services: ['hermes-gateway.service'],
-    removed_shims: ['/home/u/.local/bin/hermes'],
+    removed_services: ['tavishi-gateway.service'],
+    reregistered_services: ['tavishi-gateway.service'],
+    removed_shims: ['/home/u/.local/bin/tavishi'],
     removed_gui_leftovers: [],
     removed_runtime_trees: [],
     pruned_config_keys: [],
@@ -135,14 +135,14 @@ function makeDeps(overrides: Partial<SourceMigrationGuardDeps> = {}) {
 
   const deps: SourceMigrationGuardDeps = {
     dialog,
-    appName: 'Hermes Agent',
+    appName: 'Tavishi Agent',
     isPackaged: true,
     installStamp: makeStableStamp(),
     userDataDir,
-    hermesHome: '/home/u/.hermes',
-    payloadRoot: '/Applications/Hermes Agent.app/Contents/Resources/agent-payload',
+    tavishiHome: '/home/u/.tavishi',
+    payloadRoot: '/Applications/Tavishi Agent.app/Contents/Resources/agent-payload',
     env: {},
-    argv: ['Hermes Agent'],
+    argv: ['Tavishi Agent'],
     inspectSource,
     migrateSource,
     afterMigrate,
@@ -193,13 +193,13 @@ describe('guardSourceToBundleMigration', () => {
     await expect(guardSourceToBundleMigration(deps)).resolves.toEqual({
       action: 'continue',
       reason: 'migrated-switched-over',
-      sourceRoot: '/home/u/.hermes/hermes-agent'
+      sourceRoot: '/home/u/.tavishi/tavishi-agent'
     })
 
     expect(dialog.showMessageBox).not.toHaveBeenCalled()
     expect(migrateSource).toHaveBeenCalledWith(
       expect.objectContaining({
-        sourceRoot: '/home/u/.hermes/hermes-agent',
+        sourceRoot: '/home/u/.tavishi/tavishi-agent',
         allowDowngrade: false,
         forceStop: false
       })
@@ -208,7 +208,7 @@ describe('guardSourceToBundleMigration', () => {
     expect(readSourceMigrationPreference(userDataDir)).toEqual({
       dismissed: true,
       outcome: 'switched-over',
-      sourceRoot: '/home/u/.hermes/hermes-agent'
+      sourceRoot: '/home/u/.tavishi/tavishi-agent'
     })
   })
 
@@ -357,7 +357,7 @@ describe('guardSourceToBundleMigration', () => {
     await expect(guardSourceToBundleMigration(deps)).resolves.toEqual({
       action: 'continue',
       reason: 'migrated-switched-over',
-      sourceRoot: '/home/u/.hermes/hermes-agent'
+      sourceRoot: '/home/u/.tavishi/tavishi-agent'
     })
 
     expect(dialog.showMessageBox).toHaveBeenCalledTimes(1)
@@ -396,7 +396,7 @@ describe('guardSourceToBundleMigration', () => {
 
   it('keeps a remembered decline for A after switching B', async () => {
     const { deps, dialog, inspectSource, migrateSource } = makeDeps()
-    const otherRoot = '/other/home/.hermes/hermes-agent'
+    const otherRoot = '/other/home/.tavishi/tavishi-agent'
     inspectSource
       .mockResolvedValueOnce(makeInspection({ downgrade_risk: { ...makeInspection().downgrade_risk, schema_newer: true } }))
       .mockResolvedValueOnce(makeInspection({ source_root: otherRoot }))
@@ -421,7 +421,7 @@ describe('guardSourceToBundleMigration', () => {
           running_gateway_pids: [],
           services: [],
           cli_shims: [],
-          dangling_shims: ['/home/u/.local/bin/hermes']
+          dangling_shims: ['/home/u/.local/bin/tavishi']
         })
       ),
       migrateSource: vi.fn(async () =>
@@ -438,9 +438,9 @@ describe('guardSourceToBundleMigration', () => {
   })
 
   describe('accepted migration that left source launchers behind', () => {
-    const keptRoot = '/home/u/.hermes/hermes-agent'
-    const staleLauncher = 'C:\\Users\\u\\.hermes\\bin\\hermes.cmd'
-    const liveLauncher = '/home/u/.local/bin/hermes'
+    const keptRoot = '/home/u/.tavishi/tavishi-agent'
+    const staleLauncher = 'C:\\Users\\u\\.tavishi\\bin\\tavishi.cmd'
+    const liveLauncher = '/home/u/.local/bin/tavishi'
 
     function danglingReport(overrides: Partial<SourceInspectionReport> = {}): SourceInspectionReport {
       return makeInspection({
@@ -745,7 +745,7 @@ describe('guardSourceToBundleMigration', () => {
       }
 
       // A different checkout needs a fresh migration, not a repair of the previous launchers.
-      const otherRoot = '/home/u/src/other-hermes'
+      const otherRoot = '/home/u/src/other-tavishi'
       const other = makeDeps({
         inspectSource: vi.fn(async () => makeInspection({ source_root: otherRoot, repairable_shims: [staleLauncher] }))
       })
@@ -762,7 +762,7 @@ describe('guardSourceToBundleMigration', () => {
       const report = makeInspection({
         running_gateway_pids: [],
         services: [
-          { kind: 'pending_reregister', profile: 'default', identifier: 'hermes-gateway', path: null, enabled: true }
+          { kind: 'pending_reregister', profile: 'default', identifier: 'tavishi-gateway', path: null, enabled: true }
         ],
         cli_shims: []
       })
@@ -791,7 +791,7 @@ describe('accepted migration source root', () => {
     await expect(guardSourceToBundleMigration(partial.deps)).resolves.toEqual({
       action: 'continue',
       reason: 'migrated-partial',
-      sourceRoot: '/home/u/.hermes/hermes-agent'
+      sourceRoot: '/home/u/.tavishi/tavishi-agent'
     })
 
     const [notice] = partial.dialog.showMessageBox.mock.calls[0]!

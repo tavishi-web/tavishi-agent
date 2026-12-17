@@ -55,10 +55,10 @@ function memoryStore(initial: null | Record<string, string>) {
   return { bridge, external, snapshot, writes }
 }
 
-const DENSITY = 'hermes.desktop.sessionListDensity'
-const MODE = 'hermes-desktop-mode-v1'
-const DRAFT = 'hermes.desktop.composerQueue.v1'
-const EDGE_HOVER = 'hermes.desktop.edgeHoverReveal.v1'
+const DENSITY = 'tavishi.desktop.sessionListDensity'
+const MODE = 'tavishi-desktop-mode-v1'
+const DRAFT = 'tavishi.desktop.composerQueue.v1'
+const EDGE_HOVER = 'tavishi.desktop.edgeHoverReveal.v1'
 
 describe('machine UI preferences sync', () => {
   let stop: () => void = () => undefined
@@ -217,7 +217,7 @@ describe('machine UI preferences sync', () => {
 
   it('reads the store before the first write made on a host snapshot, retrying while it is unreachable', async () => {
     const store = memoryStore({ [DENSITY]: 'compact' })
-    window.localStorage.setItem('hermes:ui-preferences:generation', 'g1')
+    window.localStorage.setItem('tavishi:ui-preferences:generation', 'g1')
     window.localStorage.setItem(DENSITY, 'compact')
     const read = vi.fn(store.bridge.read).mockRejectedValueOnce(new Error('offline'))
 
@@ -239,7 +239,7 @@ describe('machine UI preferences sync', () => {
   })
 })
 
-const OUTBOX_PREFIX = 'hermes:ui-preferences:outbox:'
+const OUTBOX_PREFIX = 'tavishi:ui-preferences:outbox:'
 
 /** The values still saved in this origin's outbox, null when it holds nothing. */
 function savedOutboxValues(): null | Record<string, null | string> {

@@ -13,7 +13,7 @@ import threading
 import time
 from typing import Optional
 
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("tavishi_state")
 
 # ── macOS fd enumeration (libproc) ──────────────────────────────────────────────────────────────
 #

@@ -2,7 +2,7 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type { HermesGateway } from '@/hermes'
+import type { TavishiGateway } from '@/tavishi'
 import type { ChatMessage } from '@/lib/chat-messages'
 import { noteGatewaySocketState } from '@/store/gateway-socket-states'
 import { $messages } from '@/store/session'
@@ -11,7 +11,7 @@ import { HistoryGhost, useHistorySuggestion } from './history-ghost'
 import { rememberPrompt, resetPromptHistoryCache } from './prompt-history'
 import { RICH_INPUT_SLOT } from './rich-editor'
 
-function Composer({ gateway }: { gateway: HermesGateway }) {
+function Composer({ gateway }: { gateway: TavishiGateway }) {
   const editorRef = useRef<HTMLDivElement>(null)
   const { candidates } = useHistorySuggestion({ gateway, profile: 'default', sessionId: null })
 
@@ -49,7 +49,7 @@ it.each(['disconnect', 'pick'])('clears the painted suffix on %s without editing
   const a = client(['private on A'])
   // jsdom does not lay out the two spans on a line.
   vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([new DOMRect()] as unknown as DOMRectList)
-  const { rerender } = render(<Composer gateway={a as unknown as HermesGateway} />)
+  const { rerender } = render(<Composer gateway={a as unknown as TavishiGateway} />)
   const editor = screen.getByRole('textbox')
   editor.focus()
   editor.textContent = 'priv'
@@ -63,7 +63,7 @@ it.each(['disconnect', 'pick'])('clears the painted suffix on %s without editing
     a.socketIdentity = null
     act(() => noteGatewaySocketState())
   } else {
-    rerender(<Composer gateway={client([]) as unknown as HermesGateway} />)
+    rerender(<Composer gateway={client([]) as unknown as TavishiGateway} />)
   }
 
   await nextFrame()
@@ -82,7 +82,7 @@ const pendingSaveGateway = () => {
         ? new Promise((_resolve, reject) => (fail = reject))
         : Promise.resolve({ entries: [] })
     )
-  } as unknown as HermesGateway
+  } as unknown as TavishiGateway
 
   return { fail: (error: unknown) => fail(error), gateway }
 }

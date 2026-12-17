@@ -1,16 +1,16 @@
 import { PassThrough } from 'stream'
 
-import { Box, renderSync, ScrollBox, type ScrollBoxHandle, Text } from '@hermes/ink'
+import { Box, renderSync, ScrollBox, type ScrollBoxHandle, Text } from '@tavishi/ink'
 import React, { useLayoutEffect, useRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import SourceBox from '../../packages/hermes-ink/src/ink/components/Box.js'
-import SourceScrollBox, { type ScrollBoxHandle as SourceScrollBoxHandle } from '../../packages/hermes-ink/src/ink/components/ScrollBox.js'
-import SourceText from '../../packages/hermes-ink/src/ink/components/Text.js'
-import type { DOMElement } from '../../packages/hermes-ink/src/ink/dom.js'
-import Output from '../../packages/hermes-ink/src/ink/output.js'
-import { scrollFastPathStats as sourceScrollFastPathStats } from '../../packages/hermes-ink/src/ink/render-node-to-output.js'
-import { renderSync as renderSourceSync } from '../../packages/hermes-ink/src/ink/root.js'
+import SourceBox from '../../packages/tavishi-ink/src/ink/components/Box.js'
+import SourceScrollBox, { type ScrollBoxHandle as SourceScrollBoxHandle } from '../../packages/tavishi-ink/src/ink/components/ScrollBox.js'
+import SourceText from '../../packages/tavishi-ink/src/ink/components/Text.js'
+import type { DOMElement } from '../../packages/tavishi-ink/src/ink/dom.js'
+import Output from '../../packages/tavishi-ink/src/ink/output.js'
+import { scrollFastPathStats as sourceScrollFastPathStats } from '../../packages/tavishi-ink/src/ink/render-node-to-output.js'
+import { renderSync as renderSourceSync } from '../../packages/tavishi-ink/src/ink/root.js'
 import { useVirtualHistory } from '../hooks/useVirtualHistory.js'
 
 interface Item {

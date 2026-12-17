@@ -1,5 +1,5 @@
 import type { AppendMessage } from '@assistant-ui/react'
-import { jsonRpcErrorReason, JsonRpcGatewayError } from '@hermes/shared'
+import { jsonRpcErrorReason, JsonRpcGatewayError } from '@tavishi/shared'
 
 import { translateNow, type Translations } from '@/i18n'
 import type { ChatMessage } from '@/lib/chat-messages'
@@ -525,7 +525,7 @@ export function imageFilenameFromPath(filePath: string): string {
 export async function readImageForRemoteAttach(
   filePath: string
 ): Promise<{ contentBase64: string; filename: string } | null> {
-  const dataUrl = await window.hermesDesktop?.readFileDataUrl(filePath)
+  const dataUrl = await window.tavishiDesktop?.readFileDataUrl(filePath)
 
   if (isReadFileErrorResult(dataUrl)) {
     return null
@@ -559,7 +559,7 @@ export function isLocalFilePathReadFallbackError(err: unknown): boolean {
 // Prefer the attach-specific IPC (256 MiB) so remote uploads are not stuck on
 // the preview/Settings default; fall back for older Electron shells.
 export async function readFileDataUrlForAttach(filePath: string): Promise<string | null> {
-  const reader = window.hermesDesktop?.readFileDataUrlForAttach ?? window.hermesDesktop?.readFileDataUrl
+  const reader = window.tavishiDesktop?.readFileDataUrlForAttach ?? window.tavishiDesktop?.readFileDataUrl
 
   if (!reader) {
     return null
@@ -778,7 +778,7 @@ export function isVisibleUserMessage(message: ChatMessage): boolean {
 }
 
 /** A failed turn closes with an assistant error card, or — when the backend had
- *  no usable error surface — with the Hermes failed-turn notice hydrated as a
+ *  no usable error surface — with the Tavishi failed-turn notice hydrated as a
  *  system message. The notice IS the failure marker, never a success reply. */
 function closesFailedTurn(next: ChatMessage | undefined): boolean {
   return (

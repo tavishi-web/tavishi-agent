@@ -24,7 +24,7 @@ from pathlib import Path
 
 from scripts.ci.docker_preview import actions
 
-REPOSITORY = "NousResearch/hermes-agent"
+REPOSITORY = "tavishi-web/tavishi-agent"
 COMMAND = "/preview"
 # The one form that binds a commit, matched against the whole body: no flags, so no case folding,
 # and [0-9a-f] is ASCII only (\d would admit other scripts' digits).

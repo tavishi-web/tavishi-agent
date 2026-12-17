@@ -1,0 +1,19 @@
+name: tavishimade
+repo: https://github.com/Noshkoto/tavishimade
+sha: 8a99f1be66b0423d1a2166d70285974c5d39c584
+description: "Community bot shelf for Tavishi. Add bots from tavishimade.lol in one click (tavishi://open/tavishimade?add=<id>), share your own with /sharebot, and move your Grok Bot bots into Tavishi, one Tavishi bot each. Added bots are treated as untrusted: a package holding anything a share never includes is refused, its config is rebuilt from an allowlist (no hooks, approvals, terminal, plugins or model settings), schedules arrive paused, MCP servers arrive off, and every skill is scanned first. Each becomes its own profile on your model and login. Sharing and adding from the agent tool go through Tavishi' approval prompt. Shares never include .env, auth.json, keys, tokens, memories or chats, and a single secret hit aborts the upload. Disclosure — network calls only to https://tavishimade.lol, when you browse, add, share or unshare (no telemetry, no install counting). Creates profiles under ~/.tavishi/profiles. Keeps listing manage tokens in ~/.tavishi/tavishimade/shared.json (0600). Reads profile secret values through agent.secret_scope only to block a leaking share (compared in memory, never stored or sent). Grok Bot migration reads grok-bot-export*.json from Downloads, makes no network calls, uses the official agent-importers plugin, and installs it with `tavishi plugins install agent-importers` only after the user confirms."
+maintainer: Noshkoto
+tier: community
+category: desktop
+requires_tavishi: ">=0.22.1"
+docs_url: https://tavishimade.lol/bots
+version: "1.3.0"
+title: tavishimade bots
+platforms: []
+capabilities:
+  provides_tools:
+    - tavishimade_bots
+  provides_hooks:
+    - pre_tool_call
+  provides_middleware: []
+  requires_env: []

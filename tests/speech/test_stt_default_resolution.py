@@ -1,7 +1,7 @@
 """Default speech-to-text resolution: an unset ``stt.provider`` never bills a paid API key.
 
 Ruling: signed in to an entitled Nous account -> Nous managed STT; otherwise local Whisper; an
-explicit pick always wins. Real resolver + real config loading against a temp HERMES_HOME; only
+explicit pick always wins. Real resolver + real config loading against a temp TAVISHI_HOME; only
 the Nous account/token reads (network-backed) are stubbed at their seam.
 """
 
@@ -26,10 +26,10 @@ class _Account:
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    hermes_home = tmp_path / ".hermes"
-    hermes_home.mkdir()
-    (hermes_home / "config.yaml").write_text("{}\n")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    tavishi_home = tmp_path / ".tavishi"
+    tavishi_home.mkdir()
+    (tavishi_home / "config.yaml").write_text("{}\n")
+    monkeypatch.setenv("TAVISHI_HOME", str(tavishi_home))
     for key in _PAID_KEYS:
         monkeypatch.delenv(key, raising=False)
     # No faster-whisper in this interpreter, but the action path may install it on first use.
@@ -37,23 +37,23 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setattr(tr, "_has_local_command", lambda: False)
     monkeypatch.setattr(tr, "_local_stt_installable", lambda: True)
     monkeypatch.setattr(tr, "_HAS_OPENAI", True)
-    return hermes_home
+    return tavishi_home
 
 
 def _sign_in_to_nous(monkeypatch):
-    from hermes_cli import nous_account
+    from tavishi_cli import nous_account
     import tools.managed_tool_gateway as gateway
 
     monkeypatch.setattr(nous_account, "get_nous_portal_account_info", lambda *a, **k: _Account())
     monkeypatch.setattr(nous_account, "local_nous_portal_account_info", lambda: _Account())
-    monkeypatch.setattr("hermes_cli.nous_subscription.get_nous_portal_account_info", lambda *a, **k: _Account())
+    monkeypatch.setattr("tavishi_cli.nous_subscription.get_nous_portal_account_info", lambda *a, **k: _Account())
     monkeypatch.setattr(gateway, "read_nous_access_token", lambda: "nous-token")
     monkeypatch.setattr(gateway, "peek_nous_access_token", lambda: "nous-token")
     monkeypatch.setattr(gateway, "build_vendor_gateway_url", lambda vendor: f"https://{vendor}.gateway.test")
 
 
 def _stt_config():
-    from hermes_cli.config import load_config
+    from tavishi_cli.config import load_config
 
     return load_config().get("stt") or {}
 
@@ -85,11 +85,11 @@ def test_explicit_pick_wins_over_the_default(home, monkeypatch):
     assert tr._action_provider(stt) == "groq"
 
 
-def test_hermes_tools_marks_the_row_the_default_runs(home, monkeypatch):
-    """`hermes tools` cursor = what an unset provider runs: Nous when signed in, else Local Whisper."""
-    from hermes_cli.config import load_config
-    from hermes_cli.tools_config import TOOL_CATEGORIES
-    from hermes_cli.tools_config_providers import _detect_active_provider_index
+def test_tavishi_tools_marks_the_row_the_default_runs(home, monkeypatch):
+    """`tavishi tools` cursor = what an unset provider runs: Nous when signed in, else Local Whisper."""
+    from tavishi_cli.config import load_config
+    from tavishi_cli.tools_config import TOOL_CATEGORIES
+    from tavishi_cli.tools_config_providers import _detect_active_provider_index
 
     rows = TOOL_CATEGORIES["stt"]["providers"]
     assert rows[_detect_active_provider_index(rows, load_config())].get("stt_provider") == "local"

@@ -1,6 +1,6 @@
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import type { HermesGateway } from '@/hermes'
+import type { TavishiGateway } from '@/tavishi'
 import { hasCredentialShape } from '@/lib/browser-client-log-redaction'
 import { chatMessageText } from '@/lib/chat-messages'
 import { deriveUserHistory } from '@/store/composer-input-history'
@@ -84,7 +84,7 @@ export function useHistorySuggestion({
   profile,
   sessionId
 }: {
-  gateway: HermesGateway | null | undefined
+  gateway: TavishiGateway | null | undefined
   profile: null | string | undefined
   sessionId: null | string | undefined
 }) {

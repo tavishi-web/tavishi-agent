@@ -1,5 +1,5 @@
-import type { ProfileScope, SessionInfo } from '@/hermes'
-import { getAllSessionMessages } from '@/hermes'
+import type { ProfileScope, SessionInfo } from '@/tavishi'
+import { getAllSessionMessages } from '@/tavishi'
 import { translateNow } from '@/i18n'
 import { notify, notifyError } from '@/store/notifications'
 

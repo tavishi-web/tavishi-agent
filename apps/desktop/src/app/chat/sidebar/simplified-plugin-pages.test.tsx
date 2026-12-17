@@ -26,7 +26,7 @@ afterEach(() => {
 it.each([
   [en.simplifiedAgents.chats, '/', '/artifacts'],
   [en.profiles.title, '/profiles', '/'],
-  ['Hermes Market', '/capabilities', '/'],
+  ['Tavishi Market', '/capabilities', '/'],
   [en.simplifiedAgents.library, '/artifacts', '/'],
   [en.cron.title, '/cron', '/']
 ])('navigates from the core %s destination to %s without plugin pages', (label, route, from) => {
@@ -73,7 +73,7 @@ it('keeps plugin pages reachable and respects visibility, preferences, and unloa
         </RootTooltipProvider>
       </MemoryRouter>
     )
-    const capabilities = screen.getByRole('button', { name: 'Hermes Market' })
+    const capabilities = screen.getByRole('button', { name: 'Tavishi Market' })
     expect(capabilities.hasAttribute('aria-current')).toBe(false)
     expect(screen.queryByRole('button', { name: 'Advanced page' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Hidden page' })).toBeNull()
@@ -112,13 +112,13 @@ it('right-clicking a rail destination opens no menu, not even the app-wide one',
     data: { label: 'Plain', path: '/plain' }
   })
 
-  const desktopWindow = window as unknown as { hermesDesktop?: Window['hermesDesktop'] }
-  const previousBridge = desktopWindow.hermesDesktop
+  const desktopWindow = window as unknown as { tavishiDesktop?: Window['tavishiDesktop'] }
+  const previousBridge = desktopWindow.tavishiDesktop
 
-  desktopWindow.hermesDesktop = {
+  desktopWindow.tavishiDesktop = {
     openExternal: vi.fn().mockResolvedValue(undefined),
     writeClipboard: vi.fn().mockResolvedValue(true)
-  } as unknown as Window['hermesDesktop']
+  } as unknown as Window['tavishiDesktop']
 
   try {
     render(
@@ -142,7 +142,7 @@ it('right-clicking a rail destination opens no menu, not even the app-wide one',
   } finally {
     cleanup()
     dispose()
-    desktopWindow.hermesDesktop = previousBridge
+    desktopWindow.tavishiDesktop = previousBridge
   }
 })
 
@@ -176,9 +176,9 @@ it('applies nav preferences to the rail’s core destinations as classic does to
       en.profiles.title,
       'Board',
       en.simplifiedAgents.library,
-      // Connections and Hermes Market both host setup surfaces; Hermes Market is never hidden.
+      // Connections and Tavishi Market both host setup surfaces; Tavishi Market is never hidden.
       'Connections',
-      'Hermes Market',
+      'Tavishi Market',
       en.commandCenter.settings
     ])
     act(dispose)
@@ -186,7 +186,7 @@ it('applies nav preferences to the rail’s core destinations as classic does to
       en.simplifiedAgents.chats,
       en.profiles.title,
       'Connections',
-      'Hermes Market',
+      'Tavishi Market',
       en.simplifiedAgents.library,
       en.cron.title,
       en.commandCenter.settings

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { ambientOwnerConnectionId } from '@/api/client'
-import type { DesktopCloudAgent, HermesApiRequest } from '@/global'
-import { transferRequest } from '@/lib/hermes-cloud-agents'
+import type { DesktopCloudAgent, TavishiApiRequest } from '@/global'
+import { transferRequest } from '@/lib/tavishi-cloud-agents'
 import {
   $agentTransfers,
   $busyTransferTargets,
@@ -51,7 +51,7 @@ const unb64 = (data: string) => Uint8Array.from(atob(data), c => c.charCodeAt(0)
 
 interface Call {
   owner: TransferEndpoint
-  req: HermesApiRequest
+  req: TavishiApiRequest
 }
 
 interface FakeOptions {
@@ -71,7 +71,7 @@ interface FakeOptions {
   messagingOff?: string[]
   /** How many scheduled jobs the cloud agent's finished restore reports it paused. */
   routinesPaused?: number
-  /** How many jobs the source's `hermes backup --routines-paused` reports it paused. */
+  /** How many jobs the source's `tavishi backup --routines-paused` reports it paused. */
   backupPaused?: number
 }
 
@@ -87,7 +87,7 @@ function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
   const uploads = new Map<string, Uint8Array>()
   let uploadSeq = 0
 
-  type Handler = (req: HermesApiRequest, params: URLSearchParams, side: string, path: string) => unknown
+  type Handler = (req: TavishiApiRequest, params: URLSearchParams, side: string, path: string) => unknown
 
   const sourceChunk: Handler = (_req, params) => {
     if (sourceFailures > 0) {
@@ -157,7 +157,7 @@ function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
   }
 
   const routes: Record<string, Handler> = {
-    '/api/ops/backup': () => ({ archive: '/home/u/.hermes/backups/b.zip', name: 'backup' }),
+    '/api/ops/backup': () => ({ archive: '/home/u/.tavishi/backups/b.zip', name: 'backup' }),
     '/api/ops/backup/chunk': sourceChunk,
     '/api/ops/import': () => ({ name: 'import', ok: true }),
     '/api/ops/transfer/chunk': targetChunk,
@@ -165,7 +165,7 @@ function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
     '/api/status': () => (keepHost ? { import_keep_host: 1, version: 'x' } : { version: 'old' })
   }
 
-  const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) => {
+  const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: TavishiApiRequest) => {
     calls.push({ owner, req })
     const [path, query = ''] = req.path.split('?')
     const handler = routes[path] ?? (path.endsWith('/status') ? actionStatus : undefined)
@@ -182,7 +182,7 @@ function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
 
 const targetCalls = (calls: Call[]) => calls.filter(c => c.owner === TARGET)
 
-vi.mock('@/lib/hermes-cloud-agents', () => ({ connectCloudAgent: async () => 'saved', transferRequest: vi.fn() }))
+vi.mock('@/lib/tavishi-cloud-agents', () => ({ connectCloudAgent: async () => 'saved', transferRequest: vi.fn() }))
 vi.mock('@/api/client', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   ambientOwnerConnectionId: vi.fn(() => undefined)
@@ -198,7 +198,7 @@ const agent: DesktopCloudAgent = {
 
 function savedGateway() {
   const row = { id: 'saved', kind: 'cloud', label: 'Original', url: agent.dashboardUrl }
-  vi.stubGlobal('window', { hermesDesktop: { connections: { list: async () => ({ connections: [row] }) } } })
+  vi.stubGlobal('window', { tavishiDesktop: { connections: { list: async () => ({ connections: [row] }) } } })
   return row
 }
 
@@ -208,7 +208,7 @@ it.each(['/api/ops/transfer/chunk', '/api/ops/transfer/restore', '/api/ops/impor
     const backend = fakeBackends(new Uint8Array(2))
     const current = () => $agentTransfers.get()[transferKey(SOURCE)]
     const wrongWrites: string[] = []
-    const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: HermesApiRequest) => {
+    const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: TavishiApiRequest) => {
       if (req.path === path) {
         row.url = 'https://two.cloud.example'
       }
@@ -277,12 +277,12 @@ it.each(['edited', 'label', 'chunk dispatch', 'backup dispatch', 'recovery'])(
     const source = { connectionId: 'remote', profile: 'work' }
     const row = { id: 'remote', kind: 'remote', label: 'Original', url: 'https://SOURCE.example:443/' }
     const destination = savedGateway()
-    vi.stubGlobal('window', { hermesDesktop: { connections: { list: async () => ({ connections: [row, destination] }) } } })
+    vi.stubGlobal('window', { tavishiDesktop: { connections: { list: async () => ({ connections: [row, destination] }) } } })
     const current = () => $agentTransfers.get()[transferKey(source)]
     const backend = fakeBackends(new Uint8Array(2), { importFails: mode === 'recovery' })
     const sent: string[] = []
     let offline = mode !== 'recovery'
-    const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: HermesApiRequest) => {
+    const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: TavishiApiRequest) => {
       if (offline) {
         throw new Error('offline')
       }
@@ -330,11 +330,11 @@ it.each(['unchanged', 'host edited at chunk dispatch'])('pins a confirmed SSH so
   const source = { connectionId: 'box', profile: 'work' }
   const row = { host: 'one.example', id: 'box', kind: 'ssh', label: 'Box', user: 'me' }
   const destination = savedGateway()
-  vi.stubGlobal('window', { hermesDesktop: { connections: { list: async () => ({ connections: [{ ...row }, destination] }) } } })
+  vi.stubGlobal('window', { tavishiDesktop: { connections: { list: async () => ({ connections: [{ ...row }, destination] }) } } })
   const current = () => $agentTransfers.get()[transferKey(source)]
   const backend = fakeBackends(new Uint8Array(2))
   const read: string[] = []
-  const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: HermesApiRequest) => {
+  const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: TavishiApiRequest) => {
     if (owner.connectionId !== row.id) {
       return backend.request(owner, req)
     }
@@ -373,7 +373,7 @@ it.each([
   const route = { kind: 'remote', url: 'https://one.example' }
   const destination = savedGateway()
   vi.stubGlobal('window', {
-    hermesDesktop: {
+    tavishiDesktop: {
       connections: { list: async () => ({ connections: [destination] }) },
       transferSource: async () => routeTransferSource(route)
     }
@@ -381,7 +381,7 @@ it.each([
   const current = () => $agentTransfers.get()[transferKey(transferOwner(SOURCE))]
   const backend = fakeBackends(new Uint8Array(2))
   const read: string[] = []
-  const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: HermesApiRequest) => {
+  const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: TavishiApiRequest) => {
     if (owner !== SOURCE && owner.connectionId !== null) {
       return backend.request(owner, req)
     }
@@ -664,7 +664,7 @@ describe('transferAgent', () => {
 
     const reads = calls.filter(c => c.req.path.startsWith('/api/ops/backup/chunk'))
     expect(reads.every(c => c.owner === SOURCE)).toBe(true)
-    expect(reads[0].req.path).toContain(`archive=${encodeURIComponent('/home/u/.hermes/backups/b.zip')}`)
+    expect(reads[0].req.path).toContain(`archive=${encodeURIComponent('/home/u/.tavishi/backups/b.zip')}`)
     expect(reads[0].req.path).toContain(`length=${CHUNK_BYTES}`)
 
     // Each source chunk goes to the target as the same base64 string, interleaved read → write.
@@ -685,7 +685,7 @@ describe('transferAgent', () => {
     const { calls, request } = fakeBackends(new Uint8Array([1, 2, 3]), { keepHost: false })
 
     await expect(transferAgent(request, SOURCE, TARGET, () => undefined, { timing: instant })).rejects.toThrow(
-      'This cloud agent needs a Hermes update before it can receive a transfer.'
+      'This cloud agent needs a Tavishi update before it can receive a transfer.'
     )
     expect(calls.map(c => c.req.path)).toEqual(['/api/status'])
   })
@@ -702,7 +702,7 @@ describe('transferAgent', () => {
   it('refuses a truncated archive instead of restoring it', async () => {
     const { calls, request } = fakeBackends(new Uint8Array([1, 2, 3]))
 
-    const truncated: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) =>
+    const truncated: TransferRequestFn = async <T>(owner: TransferEndpoint, req: TavishiApiRequest) =>
       req.path.startsWith('/api/ops/backup/chunk')
         ? ({ data: b64(new Uint8Array([1])), done: true, offset: 0, size: 2 } as T)
         : request<T>(owner, req)
@@ -721,7 +721,7 @@ describe('transferAgent', () => {
       { chunk: 100 }
     )
 
-    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) => {
+    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: TavishiApiRequest) => {
       const response = await backend.request<T>(owner, req)
 
       if (req.path === '/api/ops/transfer/chunk') {
@@ -778,7 +778,7 @@ describe('transferAgent', () => {
   // The status route answers `running: false, exit_code: null` when it has no record of the import.
   it('treats a status read without a result as unknown, not as a failed import', async () => {
     const backend = fakeBackends(new Uint8Array([1]))
-    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) =>
+    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: TavishiApiRequest) =>
       owner === TARGET && req.path.includes('/status?')
         ? ({ exit_code: null, lines: [], running: false } as T)
         : backend.request<T>(owner, req)
@@ -790,7 +790,7 @@ describe('transferAgent', () => {
   it.each(['restore', 'undo'])('follows an accepted %s whose reply body was lost', async action => {
     const backend = fakeBackends(new Uint8Array([1]))
     const accepted = action === 'restore' ? '/api/ops/transfer/restore' : '/api/ops/import'
-    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) => {
+    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: TavishiApiRequest) => {
       const reply = await backend.request<T>(owner, req)
       if (req.path === accepted) {
         throw new ImportReplyLost('Import accepted but reply lost')
@@ -811,7 +811,7 @@ describe('runBackup', () => {
   it('rejects a backup response without a path before polling', async () => {
     const calls: string[] = []
 
-    const request: TransferRequestFn = async <T>(_owner: TransferEndpoint, req: HermesApiRequest) => {
+    const request: TransferRequestFn = async <T>(_owner: TransferEndpoint, req: TavishiApiRequest) => {
       calls.push(req.path)
 
       return { name: 'backup' } as T
@@ -840,7 +840,7 @@ describe('failureText', () => {
       '',
       '  Warnings (1 files skipped):',
       '  memories/MEMORY.md: [Errno 13] Permission denied',
-      'Running in Docker: start the gateway with hermes gateway run',
+      'Running in Docker: start the gateway with tavishi gateway run',
       'Import incomplete: 1 file(s) were not restored (see Warnings above). Fix the cause and re-run the import.'
     ]
 
@@ -853,10 +853,10 @@ describe('failureText', () => {
       '  Warnings (1 files skipped):',
       "  _external/.honcho/config.json: left out because no memory provider installed when this import started declares this path",
       '',
-      'Note: The hermes-agent codebase was not included in the backup.',
-      '  If this is a fresh install, run: hermes update',
+      'Note: The tavishi-agent codebase was not included in the backup.',
+      '  If this is a fresh install, run: tavishi update',
       "Import incomplete: 1 file(s) were not restored (see Warnings above). This import installed memory provider plugin 'honcho'; running the same import again may restore 1 of them.",
-      '  hermes -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
+      '  tavishi -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
       'Run the same import again; it may restore them.'
     ]
 
@@ -877,7 +877,7 @@ describe('failureText', () => {
     ]
 
     expect(failureText(lines)).toBe('Warnings (1 files skipped):\nmemories/MEMORY.md: [Errno 13] Permission denied')
-    expect(failureText(['  hermes -p default import --force -- /b.zip', 'Run the same import again; it may restore them.', '']).split('\n').at(-1)).toBe(
+    expect(failureText(['  tavishi -p default import --force -- /b.zip', 'Run the same import again; it may restore them.', '']).split('\n').at(-1)).toBe(
       'Try again: this run installed memory provider plugins, and the next run may restore these files.'
     )
   })
@@ -889,7 +889,7 @@ describe('failureText', () => {
       "  _external/.honcho/config.json: left out because no memory provider installed when this import started declares this path",
       '',
       "Import incomplete: 2 file(s) were not restored (see Warnings above). This import installed memory provider plugin 'honcho'; running the same import again may restore 1 of them.",
-      '  hermes -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
+      '  tavishi -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
       'Fix the cause for the other 1, then run the same import again; it may restore the 1 left out for now.'
     ]
 
@@ -936,11 +936,11 @@ describe('undoTransfer', () => {
       "  _external/host-state/marker.txt: left out because no memory provider installed when this import started declares this path; this import installed memory provider plugin 'hostprov', so running the same import again may restore this file",
       '',
       "Import incomplete: 1 file(s) were not restored (see Warnings above). This import installed memory provider plugin 'hostprov'; running the same import again may restore 1 of them.",
-      '  hermes -p default import --force --keep-host -- /cloud/backups/undo.zip',
+      '  tavishi -p default import --force --keep-host -- /cloud/backups/undo.zip',
       'Run the same import again; it may restore them.'
     ]
 
-    const request: TransferRequestFn = async <T>(_owner: TransferEndpoint, req: HermesApiRequest) =>
+    const request: TransferRequestFn = async <T>(_owner: TransferEndpoint, req: TavishiApiRequest) =>
       (req.path === '/api/ops/import' ? { name: 'import', ok: true } : { exit_code: 1, lines, running: false }) as T
 
     const failure = await undoTransfer(request, TARGET, '/cloud/backups/undo.zip', undefined, instant).catch(

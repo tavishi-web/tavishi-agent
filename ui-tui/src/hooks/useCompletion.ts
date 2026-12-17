@@ -1,7 +1,7 @@
-import type { CompletionResponse } from '@hermes/shared/gateway-types'
-import { looksLikeSlashCommand } from '@hermes/shared/slash'
-import { inlineSlashTrigger } from '@hermes/shared/slash-input'
-import { rankSlashItems } from '@hermes/shared/slash-score'
+import type { CompletionResponse } from '@tavishi/shared/gateway-types'
+import { looksLikeSlashCommand } from '@tavishi/shared/slash'
+import { inlineSlashTrigger } from '@tavishi/shared/slash-input'
+import { rankSlashItems } from '@tavishi/shared/slash-score'
 import { useEffect, useRef, useState } from 'react'
 
 import type { CompletionItem } from '../app/interfaces.js'

@@ -79,7 +79,7 @@ export {
   type LivenessForceCloseReason,
   probeGatewayLiveness
 } from './gateway-liveness-policy'
-export { HERMES_CLOUD_MANAGED, isHermesCloudUrl } from './hermes-cloud'
+export { TAVISHI_CLOUD_MANAGED, isTavishiCloudUrl } from './tavishi-cloud'
 export {
   applyDocumentLocale,
   type EndonymLocale,
@@ -160,7 +160,7 @@ export {
 export { isDefinitiveSessionMutationRejection, randomUuid } from './session-http-mutations'
 export { skillInvocationText } from './skill-scaffold'
 export {
-  type HermesSkin,
+  type TavishiSkin,
   SKIN_BRANDING_TOKENS,
   SKIN_COLOR_TOKENS,
   type SkinBranding,
@@ -236,12 +236,12 @@ export {
 export * from './user-device'
 export {
   BROWSER_NATIVE_DIAL,
-  buildHermesWebSocketUrl,
+  buildTavishiWebSocketUrl,
   type GatewayAuthMode,
   GatewayReauthRequiredError,
   type GatewayWsConnection,
   type GatewayWsUrlResult,
-  type HermesWebSocketUrlOptions,
+  type TavishiWebSocketUrlOptions,
   isGatewayReauthRequired,
   normalizeBasePath,
   resolveGatewayWsUrl,

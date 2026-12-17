@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from hermes_cli.sqlite_safe_read import UntrackableConnectionError, connect_tracked
+from tavishi_cli.sqlite_safe_read import UntrackableConnectionError, connect_tracked
 from persistence.housekeeping.maintenance import (
     SESSION_CHANGE_JOURNAL,
     SESSION_PROJECTION_FIELDS,

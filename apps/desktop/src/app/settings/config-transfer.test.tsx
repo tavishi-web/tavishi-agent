@@ -3,19 +3,19 @@ import { act, renderHook } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type * as HermesApi from '@/hermes'
+import type * as TavishiApi from '@/tavishi'
 import { $confirmRequest, settleConfirm } from '@/store/confirm'
 import { $settingsScopeOverride } from '@/store/settings-scope'
 
-const getHermesConfigRecord = vi.fn(async (..._args: unknown[]) => ({ model: { default: 'gpt-5' } }))
-const getHermesConfigDefaults = vi.fn(async (..._args: unknown[]) => ({ model: { default: '' } }))
-const saveHermesConfig = vi.fn(async (..._args: unknown[]) => ({ ok: true }))
+const getTavishiConfigRecord = vi.fn(async (..._args: unknown[]) => ({ model: { default: 'gpt-5' } }))
+const getTavishiConfigDefaults = vi.fn(async (..._args: unknown[]) => ({ model: { default: '' } }))
+const saveTavishiConfig = vi.fn(async (..._args: unknown[]) => ({ ok: true }))
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
-  getHermesConfigDefaults: (...args: unknown[]) => getHermesConfigDefaults(...args),
-  getHermesConfigRecord: (...args: unknown[]) => getHermesConfigRecord(...args),
-  saveHermesConfig: (...args: unknown[]) => saveHermesConfig(...args)
+vi.mock('@/tavishi', async importOriginal => ({
+  ...(await importOriginal<typeof TavishiApi>()),
+  getTavishiConfigDefaults: (...args: unknown[]) => getTavishiConfigDefaults(...args),
+  getTavishiConfigRecord: (...args: unknown[]) => getTavishiConfigRecord(...args),
+  saveTavishiConfig: (...args: unknown[]) => saveTavishiConfig(...args)
 }))
 
 import { useConfigTransfer } from './config-transfer'
@@ -36,7 +36,7 @@ it('exports and resets the Applies-to profile, not the active one', async () => 
   const { result } = renderHook(() => useConfigTransfer(createRef<HTMLInputElement>()))
 
   await act(() => result.current.exportConfig())
-  expect(getHermesConfigRecord).toHaveBeenCalledExactlyOnceWith('worker')
+  expect(getTavishiConfigRecord).toHaveBeenCalledExactlyOnceWith('worker')
 
   let reset: Promise<void> | undefined
   act(() => {
@@ -44,11 +44,11 @@ it('exports and resets the Applies-to profile, not the active one', async () => 
   })
   await vi.waitFor(() => expect($confirmRequest.get()).not.toBeNull())
   expect($confirmRequest.get()?.details).toEqual([{ label: 'Applies to', value: 'worker' }])
-  expect(saveHermesConfig).not.toHaveBeenCalled()
+  expect(saveTavishiConfig).not.toHaveBeenCalled()
   await act(async () => {
     settleConfirm(true)
     await reset
   })
-  expect(getHermesConfigDefaults).toHaveBeenCalledExactlyOnceWith('worker')
-  expect(saveHermesConfig).toHaveBeenCalledExactlyOnceWith({ model: { default: '' } }, 'worker')
+  expect(getTavishiConfigDefaults).toHaveBeenCalledExactlyOnceWith('worker')
+  expect(saveTavishiConfig).toHaveBeenCalledExactlyOnceWith({ model: { default: '' } }, 'worker')
 })

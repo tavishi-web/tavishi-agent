@@ -30,7 +30,7 @@ def _rebuild_for_user_device(sid: str, session: dict) -> None:
     # Turn preparation already owns this scope when the session key is bound: clear_session_vars() is not
     # nestable, so opening and clearing another scope would empty the rest of the turn's route.
     from gateway.session_context import get_session_env  # health: allow PLC0415 -- bind_module rebinds this body onto server.py's globals, which do not carry it
-    owned = get_session_env("HERMES_SESSION_KEY", "") == session["session_key"]
+    owned = get_session_env("TAVISHI_SESSION_KEY", "") == session["session_key"]
     tokens = [] if owned else _set_session_context(  # ty: ignore[unresolved-reference]
         session["session_key"], cwd=_session_cwd(session), ui_session_id=sid)  # ty: ignore[unresolved-reference]
     try:
@@ -96,7 +96,7 @@ def _is_successful_goal_turn(result: Any, status: str, raw: Any) -> bool:
 def _active_goal_manager(session: dict, *, judging: bool = False):
     """The session's GoalManager when a goal is active (``judging``: or paused waiting on the user,
     whose blocker this turn may clear), else None."""
-    from hermes_cli.goals import GoalManager
+    from tavishi_cli.goals import GoalManager
     try:
         max_turns = int((_load_cfg().get("goals") or {}).get("max_turns", DEFAULT_MAX_TURNS) or DEFAULT_MAX_TURNS)
     except Exception:
@@ -256,7 +256,7 @@ def _route_turn_images(agent, prompt: Any, attachments: list[str]) -> Any:
     try:
         from agent.image_routing import decide_image_input_mode
         from agent.media_input import decide_media_input_mode
-        from hermes_cli.config import load_config as _tui_load_config
+        from tavishi_cli.config import load_config as _tui_load_config
         _provider, _model = _active_image_routing_identity(agent)
         cfg = _tui_load_config()
         requested = getattr(agent, "requested_provider", "") or ""
@@ -325,7 +325,7 @@ def _start_turn_voice() -> tuple[Any, bool]:
             if is_audio_output_active():
                 return False
             try:
-                from hermes_cli.voice import is_continuous_active
+                from tavishi_cli.voice import is_continuous_active
                 return not is_continuous_active()
             except Exception:
                 return True
@@ -428,7 +428,7 @@ def _goal_followup_after_turn(
         if session.get("session_key") and (goal_mgr := _active_goal_manager(session, judging=True)) is not None:
             _active_deleg = 0
             try:
-                from hermes_cli.goals import count_active_delegations, gather_background_processes as _gather_bg
+                from tavishi_cli.goals import count_active_delegations, gather_background_processes as _gather_bg
                 # Only THIS session's processes (TUI turns register under session_key): subagents'
                 # pollers must not park the parent's goal. Same rule as the CLI and gateway loops.
                 _bg_procs = _gather_bg(owner_task_id=session.get("session_key") or None)
@@ -450,7 +450,7 @@ def _goal_followup_after_turn(
 def _after_complete_turn(sid: str, session: dict, st: _TurnRun, raw: Any) -> None:
     """Hooks for a ``complete`` turn: /loop tick evaluation, pending title, voice fallback."""
     try:
-        from hermes_cli.loops import LoopManager
+        from tavishi_cli.loops import LoopManager
         loop_sid_key = session.get("session_key") or ""
         if loop_sid_key:
             loop_mgr = LoopManager(session_id=loop_sid_key)
@@ -481,7 +481,7 @@ def _after_complete_turn(sid: str, session: dict, st: _TurnRun, raw: Any) -> Non
             from agent.memory_provider import spawn_context_thread
             spawn_context_thread(_speak_text_with_barge, name="voice-tts-fallback", args=(raw,)).start()
         except ImportError:
-            logger.warning("voice TTS skipped: hermes_cli.voice unavailable")
+            logger.warning("voice TTS skipped: tavishi_cli.voice unavailable")
         except Exception as e:
             logger.warning("voice TTS dispatch failed: %s", e)
 
@@ -709,12 +709,12 @@ def _stage_first_contact_onboarding_note(session: dict, agent, history_empty: bo
     """
     try:
         from agent.onboarding import first_contact_turn_note
-        from hermes_cli.config import load_config as _load_onboarding_config
-        from hermes_constants import get_hermes_home
+        from tavishi_cli.config import load_config as _load_onboarding_config
+        from tavishi_constants import get_tavishi_home
 
         note = first_contact_turn_note(
             _load_onboarding_config() or {},
-            get_hermes_home() / "config.yaml",
+            get_tavishi_home() / "config.yaml",
             session_history_empty=history_empty,
             install_has_prior_sessions=_install_has_prior_sessions(session),
             onboarding_run_active="setup_beat" in (getattr(agent, "valid_tool_names", None) or ()),
@@ -1183,7 +1183,7 @@ def _release_turn_scopes(sid: str, session: dict, st: _TurnRun) -> None:
 def _post_turn_housekeeping(sid: str, session: dict, st: _TurnRun) -> None:
     """Best-effort tail AFTER the turn settled: a slow trim must not hold the bookend (#131740)."""
     try:  # while the session's profile scope is still bound (its own config, secrets and policy)
-        from hermes_cli.mem_trim import trim_memory
+        from tavishi_cli.mem_trim import trim_memory
         # Every OTHER session must be idle (#58576).
         if _sessions_quiescent(exclude=sid):
             trim_memory(reason="tui turn completion", collect=False)
@@ -1314,7 +1314,7 @@ def _run_prompt_submit(
             _recover_turn_exception(sid, session, st, e)
         finally:
             _release_turn_scopes(sid, session, st)
-            try:  # a raising settle step must not skip the trim / HERMES_HOME reset
+            try:  # a raising settle step must not skip the trim / TAVISHI_HOME reset
                 _current_runtime_session_record.reset(runtime_session_token)
                 reset_transport(transport_token)
                 # A stale interim closure must not fire during a later turn.

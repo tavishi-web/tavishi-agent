@@ -12,7 +12,7 @@ export interface BootTranslations {
     loadingSessions: string
     retryingRemoteBackend: string
     startingDesktopConnection: string
-    startingHermesDesktop: string
+    startingTavishiDesktop: string
   }
   /**
    * Boot/loading copy for the browser-hosted renderer (the Webapp): a browser tab runs the same
@@ -26,14 +26,14 @@ export interface BootTranslations {
     loadingHeadline: string
     steps: {
       startingConnection: string
-      startingHermes: string
+      startingTavishi: string
     }
   }
   errors: {
     backgroundExited: string
     backgroundExitedDuringStartup: string
     backendStopped: string
-    restartHermes: string
+    restartTavishi: string
     openLogs: string
     desktopBootFailed: string
     gatewayConnectionLost: string
@@ -111,7 +111,7 @@ export interface BootTranslations {
     confirmStart: string
     startAnywayRefused: string
   }
-  /** One-time notice after Hermes recovered from a renderer death or an abnormal last exit. */
+  /** One-time notice after Tavishi recovered from a renderer death or an abnormal last exit. */
   crashNotice: {
     rendererTitle: string
     rendererMessage: (reason: string) => string

@@ -7,7 +7,7 @@ import { createProfile, deleteProfile } from '@/api/profiles'
 import type { DesktopCloudAgent, DesktopCloudDiscoverResult } from '@/global'
 import type * as AgentTransfer from '@/lib/agent-transfer'
 import { RestoreUnknown, type TransferOptions } from '@/lib/agent-transfer'
-import { discoverCloudAgents, transferRequest } from '@/lib/hermes-cloud-agents'
+import { discoverCloudAgents, transferRequest } from '@/lib/tavishi-cloud-agents'
 import {
   $agentTransfers,
   dismissTransfer,
@@ -57,7 +57,7 @@ vi.mock('../hooks/use-host-support', () => ({
   useHostSupport: () => ({ configFile: mocks.configFile, pending: mocks.pending, realBrowserProfile: true })
 }))
 
-vi.mock('@/lib/hermes-cloud-agents', () => ({
+vi.mock('@/lib/tavishi-cloud-agents', () => ({
   backup: mocks.backup,
   cloudLogin: vi.fn(),
   cloudStatus: async () => {
@@ -93,7 +93,7 @@ afterEach(() => {
   mocks.connectCloudAgent.mockClear()
   mocks.backup.mockReset()
   $shellChoice.set(null)
-  window.document.documentElement.removeAttribute('data-hermes-desktop-host')
+  window.document.documentElement.removeAttribute('data-tavishi-desktop-host')
 })
 
 const renderPage = () =>
@@ -115,16 +115,16 @@ const team: DesktopCloudDiscoverResult = {
   org: { id: 'org', isPersonal: false, name: 'Team', role: 'OWNER', slug: 'team' }
 }
 
-describe('Transfer to Hermes Cloud', () => {
+describe('Transfer to Tavishi Cloud', () => {
   const source = { connectionId: null, profile: 'default' }
   const other = { connectionId: null, profile: 'work' }
 
   it.each([0, 1])('checks an orphaned restore without attaching Undo to a reused profile (exit %i)', async exit => {
-    const original = window.hermesDesktop
-    window.hermesDesktop = {
+    const original = window.tavishiDesktop
+    window.tavishiDesktop = {
       api: async () => ({ ok: true }),
       connections: { list: async () => ({ connections: [{ id: 'cloud-conn', kind: 'cloud', url: AGENT.dashboardUrl }] }) }
-    } as unknown as Window['hermesDesktop']
+    } as unknown as Window['tavishiDesktop']
     try {
       mocks.transferAgent.mockRejectedValueOnce(new RestoreUnknown('import', 0, '/before.zip', undefined))
       $settingsScopeOverride.set('work')
@@ -147,7 +147,7 @@ describe('Transfer to Hermes Cloud', () => {
       await screen.findByRole('button', { name: /Agent One/ })
       expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
     } finally {
-      window.hermesDesktop = original
+      window.tavishiDesktop = original
       vi.mocked(transferRequest).mockReset()
     }
   })
@@ -171,11 +171,11 @@ describe('Transfer to Hermes Cloud', () => {
   })
 
   it('finishes a restore whose backup was still running when Settings closed', async () => {
-    const original = window.hermesDesktop
-    window.hermesDesktop = {
+    const original = window.tavishiDesktop
+    window.tavishiDesktop = {
       api: async () => ({ ok: true }),
       connections: { list: async () => ({ connections: [{ id: 'cloud-conn', kind: 'cloud', url: AGENT.dashboardUrl }] }) }
-    } as unknown as Window['hermesDesktop']
+    } as unknown as Window['tavishiDesktop']
     try {
       const actual = await vi.importActual<typeof AgentTransfer>('@/lib/agent-transfer')
       const backupDone = Promise.withResolvers<void>()
@@ -199,7 +199,7 @@ describe('Transfer to Hermes Cloud', () => {
       expect(transferRequest).toHaveBeenCalledTimes(1)
       expect($agentTransfers.get()[transferKey(source)]?.status.kind).toBe('done')
     } finally {
-      window.hermesDesktop = original
+      window.tavishiDesktop = original
       vi.mocked(transferRequest).mockReset()
     }
   })
@@ -601,11 +601,11 @@ describe('Transfer to Hermes Cloud', () => {
   })
 
   it('lets another profile check a restore whose outcome is unknown without taking it over', async () => {
-    const original = window.hermesDesktop
-    window.hermesDesktop = {
+    const original = window.tavishiDesktop
+    window.tavishiDesktop = {
       api: async () => ({ ok: true }),
       connections: { list: async () => ({ connections: [{ id: 'cloud-conn', kind: 'cloud', url: AGENT.dashboardUrl }] }) }
-    } as unknown as Window['hermesDesktop']
+    } as unknown as Window['tavishiDesktop']
     try {
       mocks.transferAgent.mockRejectedValueOnce(new RestoreUnknown('import', 0, '/before.zip', undefined))
       const page = renderPage()
@@ -621,7 +621,7 @@ describe('Transfer to Hermes Cloud', () => {
       expect(transferRequest).toHaveBeenCalledTimes(1)
       expect($agentTransfers.get()[transferKey(other)]).toBeUndefined()
     } finally {
-      window.hermesDesktop = original
+      window.tavishiDesktop = original
       vi.mocked(transferRequest).mockReset()
     }
   })
@@ -725,7 +725,7 @@ describe('Transfer to Hermes Cloud', () => {
   })
 
   it('sends a signed-out Webapp to Settings ▸ Providers instead of a portal window', async () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.tavishiDesktopHost = 'browser'
     mocks.signedIn = false
 
     renderPage()

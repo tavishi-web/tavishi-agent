@@ -17,7 +17,7 @@ import { AppearanceOverview } from './appearance-overview'
 import { appearanceOverviewCopy } from './appearance-overview-copy'
 import { SETTING_IDS, settingElementId } from './settings-manifest'
 
-const STORAGE_KEY = 'hermes.desktop.chat-text-scale.v1'
+const STORAGE_KEY = 'tavishi.desktop.chat-text-scale.v1'
 const CSS = readFileSync(resolve(process.cwd(), 'src/app/settings/appearance-overview.css'), 'utf8')
 const initialScale = $chatTextScale.get()
 const initialChoice = $shellChoice.get()
@@ -69,7 +69,7 @@ describe('Appearance overview edge-hover reveal', () => {
 
     expect($edgeHoverReveal.get()).toBe(false)
     expect(toggle.getAttribute('aria-checked')).toBe('false')
-    expect(localStorage.getItem('hermes.desktop.edgeHoverReveal.v1')).toBe('false')
+    expect(localStorage.getItem('tavishi.desktop.edgeHoverReveal.v1')).toBe('false')
   })
 })
 

@@ -1,0 +1,221 @@
+
+=== White-label report: APPLIED ===
+Brand: Tavishi Agent | command: tavishi | config dir: ~/.tavishi | repo: tavishi-web/tavishi-agent
+
+Text replacements: 229377 in 19110 files
+   2142  scripts/ci/catalog_core_imports/h.json
+   1103  tests/compat/old_updater_surface.json
+    890  apps/desktop/electron/main.ts
+    848  apps/docs/src/data/userStories.json
+    786  apps/docs/content/en/reference/cli-commands.md
+    607  tests/hermes_cli/test_backup.py
+    546  scripts/ci/catalog_core_imports/c.json
+    543  apps/docs/content/en/user-guide/configuration.mdx
+    535  scripts/ci/catalog_core_imports/s.json
+    501  hermes_cli/gateway.py
+    495  scripts/ci/catalog_core_imports/a.json
+    408  apps/docs/content/en/user-guide/docker.md
+    401  tests/hermes_cli/test_bundle_migration.py
+    398  tests/hermes_cli/serve_handler_ledger.json
+    387  locales/en.yaml
+    385  apps/desktop/electron/preload.ts
+    384  locales/de.yaml
+    384  locales/ru.yaml
+    384  locales/it.yaml
+    383  hermes_cli/main.py
+    383  locales/es.yaml
+    383  locales/uk.yaml
+    383  locales/pt.yaml
+    383  locales/fr.yaml
+    383  locales/zh.yaml
+  ... and 19085 more files
+
+Renamed paths: 630
+  plugins/kanban/systemd/hermes-kanban-dispatcher.service -> tavishi-kanban-dispatcher.service
+  plugins/hermes-achievements -> tavishi-achievements
+  approval/detection/hermes_store.py -> tavishi_store.py
+  speech/wake_word/wakewords/hey_hermes.tflite -> hey_tavishi.tflite
+  skills/autonomous-ai-agents/hermes-agent -> tavishi-agent
+  skills/research/grounded-citations/scripts/_hermes_home.py -> _tavishi_home.py
+  contributors/emails/sophia@hermes.local -> sophia@tavishi.local
+  contributors/emails/hermes@mingjing.dev -> tavishi@mingjing.dev
+  contributors/emails/bot@hermes.local -> bot@tavishi.local
+  contributors/emails/hermes@lift-off.co.uk -> tavishi@lift-off.co.uk
+  contributors/emails/hermes-fleet-fix@localhost -> tavishi-fleet-fix@localhost
+  contributors/emails/default@hermes.local -> default@tavishi.local
+  contributors/emails/mchermes@edu.dreamcatcher.ai -> mctavishi@edu.dreamcatcher.ai
+  contributors/emails/hermes@emirhanc.com.tr -> tavishi@emirhanc.com.tr
+  contributors/emails/hermes-agent@nousresearch.com -> tavishi-agent@nousresearch.com
+  contributors/emails/hermes-pr@nousresearch.com -> tavishi-pr@nousresearch.com
+  contributors/emails/hermes@rmg7.com -> tavishi@rmg7.com
+  contributors/emails/franco@hermes.local -> franco@tavishi.local
+  contributors/emails/hermes@clawpaw.tech -> tavishi@clawpaw.tech
+  contributors/emails/hermes@catduck.net -> tavishi@catduck.net
+  contributors/emails/hermes@kortify.local -> tavishi@kortify.local
+  contributors/emails/hermes-agent@users.noreply.github.com -> tavishi-agent@users.noreply.github.com
+  contributors/emails/athenaforhermes@users.noreply.github.com -> athenafortavishi@users.noreply.github.com
+  contributors/emails/hermes@ecl.400iso.net -> tavishi@ecl.400iso.net
+  contributors/emails/hermes@dasg.ltd -> tavishi@dasg.ltd
+
+Kept untouched (MIT notice, keep these): LICENSE, whitelabel_rebrand.py, plugins/security-guidance/LICENSE, plugins/security-guidance/NOTICE, plugins/hermes-achievements/LICENSE, skills/productivity/microsoft-office/LICENSE, skills/productivity/pdf/LICENSE, skills/creative/humanizer/LICENSE, optional-skills/web-development/scrollcraft/LICENSE.txt, optional-skills/creative/auteur/LICENSE, optional-skills/creative/system-atlas/LICENSE.txt, optional-skills/creative/anatomy/LICENSE.txt, optional-skills/creative/ai-presenter-video/LICENSE, optional-skills/creative/mono-color/LICENSE.txt, optional-skills/creative/dream-loop/LICENSE.txt, optional-skills/creative/ip-as-logo/LICENSE, optional-skills/software-development/pr-lens/LICENSE.txt, optional-skills/software-development/ast-grep/LICENSE, apps/desktop/src/plugins/hermes-bots/LICENSE
+
+Replace these images by hand (114):
+  plugins/hermes-achievements/docs/assets/achievements-dashboard-hd.png
+  plugins/hermes-achievements/docs/assets/achievements-tier-showcase-hd.png
+  assets/banner.png
+  assets/icon-master.svg
+  assets/nous-girl-white.svg
+  assets/icon-master-dark.svg
+  assets/nous-girl-black.svg
+  web/public/favicon.ico
+  apps/bootstrap-installer/src-tauri/icons/icon.ico
+  apps/bootstrap-installer/src-tauri/icons/32x32.png
+  apps/bootstrap-installer/src-tauri/icons/128x128@2x.png
+  apps/bootstrap-installer/src-tauri/icons/128x128.png
+  apps/bootstrap-installer/src-tauri/icons/icon.icns
+  apps/bootstrap-installer/src-tauri/icons/icon.icon/Assets/art-dark.png
+  apps/bootstrap-installer/src-tauri/icons/icon.icon/Assets/art-light.png
+  apps/bootstrap-installer/src-tauri/icons/icon.icon/Assets/mono.png
+  apps/bootstrap-installer/public/nous-girl.png
+  apps/desktop/assets/icon-mac.png
+  apps/desktop/assets/icon-dark.icns
+  apps/desktop/assets/icon.ico
+  apps/desktop/assets/icon.png
+  apps/desktop/assets/icon-dark.png
+  apps/desktop/assets/icon-dark.ico
+  apps/desktop/assets/icon.icns
+  apps/desktop/assets/icon.icon/Assets/art-dark.png
+  apps/desktop/assets/icon.icon/Assets/art-light.png
+  apps/desktop/assets/icon.icon/Assets/mono.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-80_altform-lightunplated.png
+  apps/desktop/assets/appx/StoreLogo.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-256.png
+  apps/desktop/assets/appx/Square150x150Logo.scale-200.png
+  apps/desktop/assets/appx/StoreLogo.scale-150.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-20_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-32_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-80_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-36_altform-lightunplated.png
+  apps/desktop/assets/appx/Square150x150Logo.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-24_altform-unplated.png
+  apps/desktop/assets/appx/StoreLogo.scale-200.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-40.png
+  apps/desktop/assets/appx/Square44x44Logo.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-16_altform-lightunplated.png
+  apps/desktop/assets/appx/Square150x150Logo.scale-125.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-64_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-64_altform-lightunplated.png
+  apps/desktop/assets/appx/Wide310x150Logo.png
+  apps/desktop/assets/appx/Square44x44Logo.scale-150.png
+  apps/desktop/assets/appx/Square44x44Logo.scale-200.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-48_altform-lightunplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-20_altform-lightunplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-60.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-60_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-48.png
+  apps/desktop/assets/appx/Square44x44Logo.scale-125.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-48_altform-unplated.png
+  apps/desktop/assets/appx/Square150x150Logo.scale-400.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-16.png
+  apps/desktop/assets/appx/Square150x150Logo.scale-150.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-72_altform-lightunplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-32_altform-lightunplated.png
+  apps/desktop/assets/appx/StoreLogo.scale-400.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-30_altform-lightunplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-32.png
+  apps/desktop/assets/appx/Wide310x150Logo.scale-200.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-36_altform-unplated.png
+  apps/desktop/assets/appx/Wide310x150Logo.scale-125.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-40_altform-lightunplated.png
+  apps/desktop/assets/appx/Wide310x150Logo.scale-400.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-24.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-80.png
+  apps/desktop/assets/appx/Square44x44Logo.scale-400.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-256_altform-lightunplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-30_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-40_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-64.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-20.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-16_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-96_altform-lightunplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-96.png
+  apps/desktop/assets/appx/StoreLogo.scale-125.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-256_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-72.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-60_altform-lightunplated.png
+  apps/desktop/assets/appx/Wide310x150Logo.scale-150.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-96_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-72_altform-unplated.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-30.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-36.png
+  apps/desktop/assets/appx/Square44x44Logo.targetsize-24_altform-lightunplated.png
+  apps/desktop/public/nous-girl.png
+  apps/desktop/public/apple-touch-icon.png
+  apps/desktop/public/nous-girl-dark.png
+  apps/desktop/public/hermes-sprite.png
+  apps/desktop/public/hermes.png
+  apps/desktop/public/hermes-frames/hermes-frame-6.png
+  apps/desktop/public/hermes-frames/hermes-frame-2.png
+  apps/desktop/public/hermes-frames/hermes-frame-1.png
+  apps/desktop/public/hermes-frames/hermes-frame-7.png
+  apps/desktop/public/hermes-frames/hermes-frame-4.png
+  apps/desktop/public/hermes-frames/hermes-frame-0.png
+  apps/desktop/public/hermes-frames/hermes-frame-3.png
+  apps/desktop/public/hermes-frames/hermes-frame-5.png
+  apps/docs/public/img/nous-logo.png
+  apps/docs/public/img/apple-touch-icon.png
+  apps/docs/public/img/favicon-32x32.png
+  apps/docs/public/img/nous-logo-dark.png
+  apps/docs/public/img/favicon.svg
+  apps/docs/public/img/hermes-agent-banner.png
+  apps/docs/public/img/logo-dark.png
+  apps/docs/public/img/favicon.ico
+  apps/docs/public/img/logo.png
+  apps/docs/public/img/favicon-16x16.png
+  hermes_cli/assets/nous-girl-black.png
+  hermes_cli/assets/nous-girl-white.png
+
+Decide on Nous Portal / Nous API mentions (1820):
+  README.zh-CN.md:18: 支持任意模型——[Nous Portal](https://portal.nousresearch.com)、[OpenRouter](https://openrouter.ai)（200+ 模型）、[NVIDIA NIM](https:/
+  README.zh-CN.md:75: ## 省去到处收集 API Key — Nous Portal
+  README.zh-CN.md:77: Hermes 始终允许你使用任意服务商，这点不会改变。但如果你不想为模型、网页搜索、图像生成、TTS、云浏览器分别去申请五个不同的 API Key，**[Nous Portal](https://portal.nousresearch.co
+  cli-config.yaml.example:95: #   "nous"         - Nous Portal OAuth (requires: hermes auth add nous)
+  cli-config.yaml.example:96: #   "nous-api"     - Nous Portal API key (requires: NOUS_API_KEY)
+  cli-config.yaml.example:897: # By default these use Gemini Flash via OpenRouter or Nous Portal and are
+  cli-config.yaml.example:901: # WARNING: Overriding these with providers other than OpenRouter or Nous Portal
+  cli-config.yaml.example:911: #   "auto"       - Best available: OpenRouter → Nous Portal → main endpoint (default)
+  cli-config.yaml.example:913: #   "nous"       - Force Nous Portal (requires: hermes auth add nous)
+  cli-config.yaml.example:1371: # Reasoning effort level (OpenRouter and Nous Portal)
+  cli-config.yaml.example:2363: # The bundled Nous Portal plugin reads these on startup; settings here are
+  cli-config.yaml.example:2381: #     portal_url: ""   # blank → default https://portal.nousresearch.com
+  README.es.md:21: Usa cualquier modelo que quieras — [Nous Portal](https://portal.nousresearch.com), [OpenRouter](https://openrouter.ai) (
+  README.es.md:89: ## Evita la colección de claves API — Nous Portal
+  README.es.md:91: Hermes funciona con cualquier proveedor que quieras — eso no cambiará. Pero si prefieres no recopilar cinco claves API s
+  README.md:21: Use any model you want — [Nous Portal](https://portal.nousresearch.com), OpenRouter, OpenAI, your own endpoint, and [man
+  README.md:125: ## Skip the API-key collection — Nous Portal
+  README.md:127: Hermes works with whatever provider you want — that's not changing. But if you'd rather not collect five separate API ke
+  CONTRIBUTING.es.md:141: │   ├── auth.py                   # Resolución de proveedor, OAuth, Nous Portal
+  CONTRIBUTING.es.md:193: | `~/.hermes/auth.json` | Credenciales OAuth (Nous Portal) |
+  CONTRIBUTING.md:333: │   ├── auth.py                   # Provider resolution, OAuth, Nous Portal (facade + auth_*.py siblings)
+  CONTRIBUTING.md:390: | `~/.hermes/auth.json` | OAuth credentials (Nous Portal) |
+  CONTRIBUTING.md:425: - **Provider abstraction**: The agent works with any OpenAI-compatible API. Provider resolution happens at init time (No
+  terminal_backends/local_env_policy.py:77: "NOUS_API_KEY", "QWEN_API_KEY",
+  plugins/dashboard_auth/nous/__init__.py:1: """NousDashboardAuthProvider — Nous Portal OAuth (authorization-code + PKCE).
+  plugins/dashboard_auth/nous/__init__.py:39: _DEFAULT_PORTAL_URL = "https://portal.nousresearch.com"
+  plugins/dashboard_auth/nous/__init__.py:53: """Nous Portal OAuth via authorization-code + PKCE (S256)."""
+  plugins/dashboard_auth/nous/__init__.py:180: "Nous Portal token missing oauth_contract_version claim (contract says it should be %d); proceeding anyway.",
+  plugins/dashboard_auth/nous/__init__.py:217: "in config.yaml is empty). Run `hermes webapp register` to register a Nous Portal "
+  plugins/dashboard_auth/nous/__init__.py:224: "client id from the Nous Portal.",
+  plugins/dashboard_auth/nous/plugin.yaml:3: description: "Dashboard auth provider — OAuth 2.0 (authorization-code + PKCE) against Nous Portal. Auto-activates when a
+  plugins/cron_providers/chronos/__init__.py:151: "cannot fix this; the hosted credential has to be restored from the Nous Portal. Falling back "
+  plugins/cron_providers/chronos/_nas_client.py:2: list, authenticated with the existing Nous Portal token.
+  plugins/cron_providers/chronos/_nas_client.py:45: """Bearer auth with the agent's existing Nous Portal access token (refresh-aware)."""
+  plugins/image_gen/openrouter/__init__.py:1: """OpenRouter-compatible image generation backend (OpenRouter + Nous Portal).
+  plugins/image_gen/openrouter/__init__.py:176: # OpenRouter attribution headers (harmless against Nous Portal).
+  plugins/image_gen/openrouter/__init__.py:511: """One instance per backend (OpenRouter, Nous Portal); they differ only in the runtime
+  plugins/image_gen/openrouter/__init__.py:563: releases selectable); Nous Portal = chat-completions only. Offline: default chain + snapshot."""
+  plugins/image_gen/openrouter/__init__.py:850: provider_name="nous", display_name="Nous Portal", runtime_name="nous", config_key="nous",
+  plugins/image_gen/openrouter/__init__.py:856: """Register the OpenRouter + Nous Portal image gen providers."""
+  ... and 1780 more
+
+Next: run the tests (pytest, pnpm test), then grep -ri 'hermes\|nous' to review leftovers.

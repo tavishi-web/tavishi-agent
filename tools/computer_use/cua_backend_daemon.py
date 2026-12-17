@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from tools.computer_use import cua_backend_driver as _driver
 from tools.computer_use.permissions import CUA_DRIVER_BUNDLE_ID
-from hermes_cli.process_identity import release_process_group_once_empty, spawn_owned
+from tavishi_cli.process_identity import release_process_group_once_empty, spawn_owned
 from pm.filesystem import lock_fd
 
 logger = logging.getLogger("tools.computer_use.cua_backend")
@@ -78,7 +78,7 @@ def _embedded_daemon_spawn_command(driver_cmd: str, serve_args: list[str], *, pl
         return [driver_cmd, *serve_args]
     resolved_app = app_path or _resolve_cua_driver_app_path(driver_cmd)
     if not resolved_app:
-        raise RuntimeError("CuaDriver.app is required for private computer-use sessions on macOS. Run `hermes computer-use install` to restore it.")
+        raise RuntimeError("CuaDriver.app is required for private computer-use sessions on macOS. Run `tavishi computer-use install` to restore it.")
     _validate_cua_driver_app_signature(resolved_app)
     return ["/usr/bin/open", "-n", "-g", "-a", resolved_app, "--args", *serve_args]
 
@@ -108,7 +108,7 @@ def _socket_for(token: str) -> str:
 
 def _owner_dir() -> Optional[str]:
     """This user's private marker directory (0700, ours, not a symlink); None when it cannot be made so."""
-    path = os.path.join(tempfile.gettempdir(), f"hermes-cua-owners-{_uid()}")
+    path = os.path.join(tempfile.gettempdir(), f"tavishi-cua-owners-{_uid()}")
     try:
         os.mkdir(path, 0o700)
     except FileExistsError:
@@ -214,10 +214,10 @@ def _reap_orphaned_daemons(driver_cmd: str, env: dict[str, str], owner_dir: str)
 
 class _EmbeddedCuaDaemon:
     """Private daemon for a non-standard permission mode. cua-driver's permission mode is immutable after daemon
-    startup, so reusing the machine-wide daemon would let one Hermes session's YOLO choice affect another. A
+    startup, so reusing the machine-wide daemon would let one Tavishi session's YOLO choice affect another. A
     private daemon gives the session its own socket, runtime and launch-time authorization; on macOS it is
     launched through CuaDriver.app so TCC stays attached to ``com.trycua.driver``. ``unrestricted`` = explicit
-    Hermes YOLO (``--dangerously-bypass-approvals``); ``bounded`` = a user-reviewed capability manifest approved
+    Tavishi YOLO (``--dangerously-bypass-approvals``); ``bounded`` = a user-reviewed capability manifest approved
     at launch is the authorization boundary, not a runtime prompt. The manifest is a ceiling, not a mode: it "can
     narrow a profile but never widen it", so a configured v3 manifest is forwarded even for ``unrestricted``
     (bounding an approval-bypassed run). Mandatory for ``bounded``, optional everywhere else."""
@@ -250,7 +250,7 @@ class _EmbeddedCuaDaemon:
         self._owns_runtime = self._running = False
         self._stderr_tail: deque[str] = deque(maxlen=20)
         self._token = token = uuid.uuid4().hex[:12]
-        self.socket_path = rf"\\.\pipe\hermes-cua-{token}" if sys.platform == "win32" else _socket_for(token)
+        self.socket_path = rf"\\.\pipe\tavishi-cua-{token}" if sys.platform == "win32" else _socket_for(token)
 
     def child_env(self) -> dict[str, str]:
         env = {**_cb().cua_driver_child_env(), "CUA_DRIVER_PERMISSION_MODE": self.permission_mode}
@@ -319,10 +319,10 @@ class _EmbeddedCuaDaemon:
             self._process = subprocess.Popen(command, **popen_kwargs)
         else:
             # Owned: the daemon dies with this process however it dies. It used to be stopped only by stop()
-            # (session release / atexit), so a SIGKILLed or OOM-killed Hermes left a YOLO-mode daemon running.
+            # (session release / atexit), so a SIGKILLed or OOM-killed Tavishi left a YOLO-mode daemon running.
             self._process = spawn_owned(command, purpose="cua-driver-embedded", **popen_kwargs)
         self._owns_runtime = True
-        threading.Thread(target=self._drain_stderr, args=(self._process,), name="hermes-cua-daemon-stderr", daemon=True).start()
+        threading.Thread(target=self._drain_stderr, args=(self._process,), name="tavishi-cua-daemon-stderr", daemon=True).start()
         deadline = time.monotonic() + self._START_TIMEOUT_SECONDS
         while time.monotonic() < deadline:
             return_code = self._process.poll()

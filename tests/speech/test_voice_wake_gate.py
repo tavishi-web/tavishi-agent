@@ -20,35 +20,35 @@ def test_auto_drops_without_name_when_crowded():
 
 
 def test_auto_accepts_leading_name():
-    ok, text = apply_wake_gate("Hermes what's the weather", policy="auto", human_count=3)
+    ok, text = apply_wake_gate("Tavishi what's the weather", policy="auto", human_count=3)
     assert ok is True
     assert text == "what's the weather"
 
 
-def test_hey_hermes_prefix():
-    ok, text = apply_wake_gate("hey Hermes, list the files", policy="auto", human_count=2)
+def test_hey_tavishi_prefix():
+    ok, text = apply_wake_gate("hey Tavishi, list the files", policy="auto", human_count=2)
     assert ok is True
     assert text == "list the files"
 
 
 def test_trailing_name():
-    ok, text = apply_wake_gate("list the files, Hermes", policy="auto", human_count=2)
+    ok, text = apply_wake_gate("list the files, Tavishi", policy="auto", human_count=2)
     assert ok is True
     assert text == "list the files"
 
 
 def test_name_only_still_accepted():
-    ok, text = apply_wake_gate("Hermes", policy="auto", human_count=2)
+    ok, text = apply_wake_gate("Tavishi", policy="auto", human_count=2)
     assert ok is True
     assert text == ""
 
 
 def test_two_word_bot_name_preferred():
     ok, text = apply_wake_gate(
-        "Hermes Agent check disk",
+        "Tavishi Agent check disk",
         policy="true",
         human_count=1,
-        names=["Hermes Agent", "Hermes"],
+        names=["Tavishi Agent", "Tavishi"],
     )
     assert ok is True
     assert text == "check disk"
@@ -74,13 +74,13 @@ def test_wake_gate_active_counts():
 
 
 def test_normalize_caps_at_two_words_and_dedupes():
-    assert normalize_wake_names(["  Hermes Agent bot ", "hermes agent", "Hermes"]) == [
-        "Hermes Agent",
-        "Hermes",
+    assert normalize_wake_names(["  Tavishi Agent bot ", "tavishi agent", "Tavishi"]) == [
+        "Tavishi Agent",
+        "Tavishi",
     ]
 
 
-def test_default_wake_names_includes_hermes_and_bot():
-    names = default_wake_names("Hermes Agent")
-    assert "Hermes Agent" in names
-    assert "Hermes" in names
+def test_default_wake_names_includes_tavishi_and_bot():
+    names = default_wake_names("Tavishi Agent")
+    assert "Tavishi Agent" in names
+    assert "Tavishi" in names

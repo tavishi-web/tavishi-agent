@@ -113,24 +113,24 @@ def pip_conf_index_url(env: Mapping[str, str]) -> str | None:
 NPM_PUBLIC_REGISTRY = "https://registry.npmjs.org/"
 
 
-def hermes_npmrc() -> Path | None:
-    """The profile's ``$HERMES_HOME/npmrc`` when it exists."""
-    from hermes_constants import get_hermes_home
+def tavishi_npmrc() -> Path | None:
+    """The profile's ``$TAVISHI_HOME/npmrc`` when it exists."""
+    from tavishi_constants import get_tavishi_home
 
-    path = get_hermes_home() / "npmrc"
+    path = get_tavishi_home() / "npmrc"
     return path if path.is_file() else None
 
 
 def user_npmrc(env: Mapping[str, str]) -> Path:
-    """The user npmrc Hermes's npm and pnpm children read: a non-empty ``npm_config_userconfig``
-    (that exact name first, as pnpm and the desktop read it, then any case), else ``hermes_npmrc()``
+    """The user npmrc Tavishi's npm and pnpm children read: a non-empty ``npm_config_userconfig``
+    (that exact name first, as pnpm and the desktop read it, then any case), else ``tavishi_npmrc()``
     (``source_build_env`` points ``NPM_CONFIG_USERCONFIG`` at it), else ``~/.npmrc``. As npm's
-    userconfig, the Hermes file replaces ``~/.npmrc``; the two never merge."""
+    userconfig, the Tavishi file replaces ``~/.npmrc``; the two never merge."""
     names = sorted((key for key in env if key.lower() == "npm_config_userconfig"), key=lambda key: key != "npm_config_userconfig")
     explicit = next((env[key] for key in names if env[key]), "")
     if explicit:
         return Path(explicit).expanduser()
-    return hermes_npmrc() or Path.home() / ".npmrc"
+    return tavishi_npmrc() or Path.home() / ".npmrc"
 
 
 # npm's line grammar (the ``ini`` package @npmcli/config parses with) and its ${VAR} / ${VAR?}

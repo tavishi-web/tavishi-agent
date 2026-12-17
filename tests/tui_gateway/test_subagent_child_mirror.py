@@ -22,12 +22,12 @@ def server():
     with patch.dict(
         "sys.modules",
         {
-            "hermes_constants": MagicMock(
-                get_hermes_home=MagicMock(return_value="/tmp/hermes_test_child_mirror")
+            "tavishi_constants": MagicMock(
+                get_tavishi_home=MagicMock(return_value="/tmp/tavishi_test_child_mirror")
             ),
-            "hermes_cli.env_loader": MagicMock(),
-            "hermes_cli.banner": MagicMock(),
-            "hermes_state": MagicMock(),
+            "tavishi_cli.env_loader": MagicMock(),
+            "tavishi_cli.banner": MagicMock(),
+            "tavishi_state": MagicMock(),
         },
     ):
         import importlib

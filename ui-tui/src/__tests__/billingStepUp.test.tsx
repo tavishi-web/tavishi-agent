@@ -1,19 +1,19 @@
 import { PassThrough } from 'stream'
 
-import type * as HermesInk from '@hermes/ink'
-import { renderSync } from '@hermes/ink'
-import { stripAnsi } from '@hermes/shared/ansi'
+import type * as TavishiInk from '@tavishi/ink'
+import { renderSync } from '@tavishi/ink'
+import { stripAnsi } from '@tavishi/shared/ansi'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 // Stub useInput so the overlay doesn't enter raw mode under renderSync.
-vi.mock('@hermes/ink', async importOriginal => {
-  const mod = await importOriginal<typeof HermesInk>()
+vi.mock('@tavishi/ink', async importOriginal => {
+  const mod = await importOriginal<typeof TavishiInk>()
 
   return { ...mod, useInput: () => {} }
 })
 
-import type { BillingStateResponse } from '@hermes/shared/gateway-types'
+import type { BillingStateResponse } from '@tavishi/shared/gateway-types'
 
 import type { BillingOverlayState } from '../app/interfaces.js'
 import { BillingOverlay } from '../components/billingOverlay.js'

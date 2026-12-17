@@ -1,4 +1,4 @@
-import type { HermesConnection } from '@/global'
+import type { TavishiConnection } from '@/global'
 import { RECONNECT_ATTEMPT_TIMEOUT_MS, SOURCE_SWITCH_DIAL_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
 import { $primaryGatewayRoute } from '@/store/gateway-primary-route'
 import { gatewayState } from '@/store/gateway-registry-state'
@@ -26,8 +26,8 @@ export async function sharedPrimaryRoute(profile: string): Promise<boolean> {
 }
 
 /** `profile`'s descriptor when it rides the shared primary backend, else null. */
-export async function sharedPrimaryConnection(profile: string): Promise<HermesConnection | null> {
-  const desktop = window.hermesDesktop
+export async function sharedPrimaryConnection(profile: string): Promise<TavishiConnection | null> {
+  const desktop = window.tavishiDesktop
 
   if (!desktop) {
     return null
@@ -135,7 +135,7 @@ export async function ridesPrimaryBackend(connectionId: null | string, profile: 
 
 export interface PrimaryBackendRoute {
   /** The descriptor main returned for the route; null when the probe failed open. */
-  connection: HermesConnection | null
+  connection: TavishiConnection | null
   rides: boolean
 }
 
@@ -153,7 +153,7 @@ export async function primaryBackendRoute(connectionId: null | string, profile: 
     return offPrimary
   }
 
-  const desktop = window.hermesDesktop
+  const desktop = window.tavishiDesktop
 
   if (!desktop?.getConnectionFor) {
     return offPrimary

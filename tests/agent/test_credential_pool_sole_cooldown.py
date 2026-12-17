@@ -11,9 +11,9 @@ import json
 import time
 
 def _write_auth_store(tmp_path, payload: dict) -> None:
-    hermes_home = tmp_path / "hermes"
-    hermes_home.mkdir(parents=True, exist_ok=True)
-    (hermes_home / "auth.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    tavishi_home = tmp_path / "tavishi"
+    tavishi_home.mkdir(parents=True, exist_ok=True)
+    (tavishi_home / "auth.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 def _entry(
     error_code: int,
@@ -40,7 +40,7 @@ def _entry(
     return entry
 
 def _load(tmp_path, monkeypatch, entries: list[dict]):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("TAVISHI_HOME", str(tmp_path / "tavishi"))
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     _write_auth_store(
         tmp_path,

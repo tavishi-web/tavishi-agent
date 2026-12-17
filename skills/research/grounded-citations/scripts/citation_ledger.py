@@ -258,9 +258,9 @@ def render_sources(
                 # Keep the boundary independent of both the count and quoted
                 # punctuation. The markers are invisible in rendered Markdown.
                 excerpt = str(q.get("text", "")).splitlines() or [""]
-                framed = "\n    <!--hermes-evidence-line-->".join(excerpt)
-                lines.append(f'    <!--hermes-evidence:{len(excerpt)}--> > "{framed}"')
-                lines.append("    <!--/hermes-evidence-->")
+                framed = "\n    <!--tavishi-evidence-line-->".join(excerpt)
+                lines.append(f'    <!--tavishi-evidence:{len(excerpt)}--> > "{framed}"')
+                lines.append("    <!--/tavishi-evidence-->")
     return "\n".join(lines)
 
 

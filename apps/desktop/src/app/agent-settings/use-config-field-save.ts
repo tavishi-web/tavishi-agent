@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 
-import { saveHermesConfigRecord } from '@/hermes'
-import type { HermesConfigRecord } from '@/types/hermes'
+import { saveTavishiConfigRecord } from '@/tavishi'
+import type { TavishiConfigRecord } from '@/types/tavishi'
 
-import { hermesConfigKey, useHermesConfigRecord } from '../hooks/use-config-record'
+import { tavishiConfigKey, useTavishiConfigRecord } from '../hooks/use-config-record'
 import { getNested, setNested } from '../settings/helpers'
 
 import type { AgentRouteOwner } from './data'
@@ -19,30 +19,30 @@ export interface ConfigFieldWrite {
  *  failure puts the previous record back, and the caller decides what to say. Choice sheets and
  *  collection switches both write through this, so a revert is the same operation everywhere. */
 export function useConfigFieldSave(owner: AgentRouteOwner) {
-  const config = useHermesConfigRecord(owner)
+  const config = useTavishiConfigRecord(owner)
   const client = useQueryClient()
-  const key = hermesConfigKey(owner)
+  const key = tavishiConfigKey(owner)
 
   const saveFields = useCallback(
     async (writes: readonly ConfigFieldWrite[]) => {
-      const previous = client.getQueryData<HermesConfigRecord>(key)
+      const previous = client.getQueryData<TavishiConfigRecord>(key)
 
       if (!previous) {
         throw new Error('The agent config is still loading.')
       }
 
-      const next = writes.reduce<HermesConfigRecord>(
+      const next = writes.reduce<TavishiConfigRecord>(
         (current, write) => setNested(current, write.key, write.value),
         previous
       )
 
       await client.cancelQueries({ queryKey: key, exact: true })
-      client.setQueryData<HermesConfigRecord>(key, next)
+      client.setQueryData<TavishiConfigRecord>(key, next)
 
       try {
-        await saveHermesConfigRecord(next, owner)
+        await saveTavishiConfigRecord(next, owner)
       } catch (error) {
-        client.setQueryData<HermesConfigRecord>(key, previous)
+        client.setQueryData<TavishiConfigRecord>(key, previous)
         throw error
       }
 

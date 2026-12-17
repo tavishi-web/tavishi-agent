@@ -1,0 +1,17 @@
+name: tavishi-office
+repo: https://github.com/Adolanium/tavishi-office
+sha: 327e4dc114cda58a67fbf4664fcf8e54e4452ca7
+description: View and manage Bot Mode agents in a shared office in Tavishi Desktop.
+maintainer: Adolanium
+tier: community
+category: desktop
+requires_tavishi: ">=0.21.6"
+docs_url: https://github.com/Adolanium/tavishi-office#readme
+version: "0.1.1"
+image: https://raw.githubusercontent.com/Adolanium/tavishi-office/327e4dc114cda58a67fbf4664fcf8e54e4452ca7/assets/catalog-banner.png
+capabilities:
+  provides_tools: []
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
+subdir: catalog

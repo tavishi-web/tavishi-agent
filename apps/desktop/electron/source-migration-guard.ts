@@ -5,7 +5,7 @@
  * and BEFORE ensureLocalGateway(). Strictly scoped to Stable bundled artifacts — never
  * Canary, commit builds, channel builds, Light, Nix/Docker/APT stewards, dev, or CI.
  *
- * Wire contract matches `hermes_cli/bundle_migration/models.py` (`SourceInstallInspection.to_dict()`
+ * Wire contract matches `tavishi_cli/bundle_migration/models.py` (`SourceInstallInspection.to_dict()`
  * and `MigrationResult.to_dict()`).
  *
  * Compatible installs switch automatically, keeping the checkout. A downgrade or interruption
@@ -85,7 +85,7 @@ export interface SourceInspectionReport {
   found: boolean
   source_root: string | null
   detected_via: string[]
-  hermes_home: string
+  tavishi_home: string
   git: SourceGitState | null
   downgrade_risk: SourceDowngradeRisk
   running_gateway_pids: number[]
@@ -159,7 +159,7 @@ export interface SourceMigrationGuardDeps {
   isPackaged: boolean
   installStamp: Readonly<InstallStamp> | null
   userDataDir: string
-  hermesHome: string
+  tavishiHome: string
   payloadRoot: string | null
   env?: NodeJS.ProcessEnv
   argv?: readonly string[]
@@ -175,16 +175,16 @@ export interface SourceMigrationGuardDeps {
   launcherWorks?: (launcher: string) => boolean
   /** Inspect whether a managed source checkout or source shims/services exist (read-only). */
   inspectSource: (opts: {
-    hermesHome: string
+    tavishiHome: string
     runningAppPath: string | null
     bundleVersion: string | null
     bundleCommit: string | null
     bundleCommitDate: number | null
   }) => Promise<SourceInspectionReport | null>
-  /** Execute the migration via the bundled payload's hermes_cli.bundle_migration module. */
+  /** Execute the migration via the bundled payload's tavishi_cli.bundle_migration module. */
   migrateSource: (opts: {
     sourceRoot: string | null
-    hermesHome: string
+    tavishiHome: string
     runningAppPath: string | null
     bundleVersion: string | null
     bundleCommit: string | null
@@ -194,7 +194,7 @@ export interface SourceMigrationGuardDeps {
     /** Limited follow-up: only re-inspect and replace confirmed stale/dangling source launchers. */
     repairDanglingShims?: boolean
   }) => Promise<SourceMigrationExecutionResult>
-  /** Invoked right after migration succeeds to re-link ~/.local/bin/hermes to the bundle. */
+  /** Invoked right after migration succeeds to re-link ~/.local/bin/tavishi to the bundle. */
   afterMigrate?: () => Promise<void> | void
   log: (message: string) => void
 }
@@ -425,7 +425,7 @@ async function repairStaleSourceLaunchers(
     const result = await deps.migrateSource({
       // Never pass an explicit source root or force-stop in repair mode; the checkout is always kept.
       sourceRoot: null,
-      hermesHome: deps.hermesHome,
+      tavishiHome: deps.tavishiHome,
       runningAppPath: ctx.runningAppPath,
       bundleVersion: ctx.bundleVersion,
       bundleCommit: ctx.bundleCommit,
@@ -441,7 +441,7 @@ async function repairStaleSourceLaunchers(
 
       // A success status or a warning is not proof: confirm the selected launchers are no longer dangling.
       const verify = await deps.inspectSource({
-        hermesHome: deps.hermesHome,
+        tavishiHome: deps.tavishiHome,
         runningAppPath: ctx.runningAppPath,
         bundleVersion: ctx.bundleVersion,
         bundleCommit: ctx.bundleCommit,
@@ -507,7 +507,7 @@ async function runMigrationWithLiveWorkPrompt(
   deps: SourceMigrationGuardDeps,
   ctx: MigrationRunContext & { allowDowngrade: boolean }
 ): Promise<{ cancelled: true } | { cancelled: false; result: SourceMigrationExecutionResult }> {
-  const request = { ...ctx, hermesHome: deps.hermesHome }
+  const request = { ...ctx, tavishiHome: deps.tavishiHome }
   const execResult = await deps.migrateSource({ ...request, forceStop: false })
 
   if (execResult.status !== 'live_work_blocked') {
@@ -689,7 +689,7 @@ export async function guardSourceToBundleMigration(
     const runningAppPath = deps.runningAppPath ?? null
 
     const report = await deps.inspectSource({
-      hermesHome: deps.hermesHome,
+      tavishiHome: deps.tavishiHome,
       runningAppPath,
       bundleVersion,
       bundleCommit,
@@ -757,5 +757,5 @@ export async function guardSourceToBundleMigration(
 }
 
 function appNameOrFallback(appName: string): string {
-  return appName || 'Hermes Agent'
+  return appName || 'Tavishi Agent'
 }

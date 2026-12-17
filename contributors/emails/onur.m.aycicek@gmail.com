@@ -1,2 +1,2 @@
 onuraycicek
-# Group room ordering, Hermes-Bot-Mode#105
+# Group room ordering, Tavishi-Bot-Mode#105

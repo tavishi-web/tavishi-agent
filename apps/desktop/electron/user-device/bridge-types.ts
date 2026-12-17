@@ -1,4 +1,4 @@
-// window.hermesDesktop.userDevice: the preload surface over hermes:user-device:*.
+// window.tavishiDesktop.userDevice: the preload surface over tavishi:user-device:*.
 import type {
   DeviceAuthorizeRequestParams,
   DeviceCancelRequestParams,

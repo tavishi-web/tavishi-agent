@@ -1,4 +1,4 @@
-import type { ScrollBoxHandle } from '@hermes/ink'
+import type { ScrollBoxHandle } from '@tavishi/ink'
 import {
   type RefObject,
   useCallback,

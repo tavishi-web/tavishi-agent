@@ -1,4 +1,4 @@
-import { host, useValue } from '@hermes/plugin-sdk'
+import { host, useValue } from '@tavishi/plugin-sdk'
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -23,23 +23,23 @@ import { RowButton } from '@/components/ui/row-button'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { MessageSquarePlus, MoreHorizontal, Plus } from '@/lib/icons'
-import { botOnConnection } from '@/plugins/hermes-bots/canonical-group-capabilities'
-import { useCanonicalGroupLabels } from '@/plugins/hermes-bots/canonical-group-labels'
+import { botOnConnection } from '@/plugins/tavishi-bots/canonical-group-capabilities'
+import { useCanonicalGroupLabels } from '@/plugins/tavishi-bots/canonical-group-labels'
 import {
   $disbandedGatewayRooms,
   bindGatewayGroupRoom,
   disbandGatewayGroupRoom,
   type GatewayGroupRoom,
   useGatewayGroupRoomRead
-} from '@/plugins/hermes-bots/canonical-group-registry'
-import { CanonicalGroupRow } from '@/plugins/hermes-bots/canonical-group-row'
-import { CreateGroupChatDialog } from '@/plugins/hermes-bots/create-dialog'
-import { $botMeta, $lastRoster } from '@/plugins/hermes-bots/data'
-import { $groupChats, $groupChatWorkspace } from '@/plugins/hermes-bots/group-chat'
-import { disbandGroupChat, openGroupChat } from '@/plugins/hermes-bots/group-chat-view'
-import { groupChatMemberBots, groupChatNames } from '@/plugins/hermes-bots/group-membership'
-import { useBots } from '@/plugins/hermes-bots/i18n'
-import type { RosterRow } from '@/plugins/hermes-bots/types'
+} from '@/plugins/tavishi-bots/canonical-group-registry'
+import { CanonicalGroupRow } from '@/plugins/tavishi-bots/canonical-group-row'
+import { CreateGroupChatDialog } from '@/plugins/tavishi-bots/create-dialog'
+import { $botMeta, $lastRoster } from '@/plugins/tavishi-bots/data'
+import { $groupChats, $groupChatWorkspace } from '@/plugins/tavishi-bots/group-chat'
+import { disbandGroupChat, openGroupChat } from '@/plugins/tavishi-bots/group-chat-view'
+import { groupChatMemberBots, groupChatNames } from '@/plugins/tavishi-bots/group-membership'
+import { useBots } from '@/plugins/tavishi-bots/i18n'
+import type { RosterRow } from '@/plugins/tavishi-bots/types'
 import { $portalGroupChatsSectionOpen } from '@/store/agent-sidebar-preferences'
 import { confirm } from '@/store/confirm'
 import { $activeGatewayProfile } from '@/store/profile'

@@ -17,7 +17,7 @@ vi.mock('@/store/gateway', async original => ({
 
 type ClientSessionState = ReturnType<typeof createClientSessionState>
 
-const bridge = window as unknown as { hermesDesktop?: unknown }
+const bridge = window as unknown as { tavishiDesktop?: unknown }
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -29,7 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
-  delete bridge.hermesDesktop
+  delete bridge.tavishiDesktop
 })
 
 // Enter in an existing chat: the prompt goes on the wire synchronously, in the Enter task, before
@@ -41,7 +41,7 @@ it('sends prompt.submit in the Enter task, before the journal write lands, and r
   const writes: Array<[string, null | string]> = []
   let landJournalWrite: () => void = () => undefined
 
-  bridge.hermesDesktop = {
+  bridge.tavishiDesktop = {
     preparedSubmissions: {
       read: vi.fn(async () => '{}'),
       update: vi.fn((key: string, value: null | string) => {
@@ -109,7 +109,7 @@ it('sends prompt.submit in the Enter task, before the journal write lands, and r
 
 // An existing chat whose journal native update is `update`.
 function existingChat(update: (key: string, value: null | string) => Promise<void>) {
-  bridge.hermesDesktop = { preparedSubmissions: { read: vi.fn(async () => '{}'), update: vi.fn(update) } }
+  bridge.tavishiDesktop = { preparedSubmissions: { read: vi.fn(async () => '{}'), update: vi.fn(update) } }
 
   const requestGateway = vi.fn(async (_method: string, params?: Record<string, unknown>) => ({
     session_id: 'runtime-a',

@@ -28,8 +28,8 @@ try:
 except ImportError:
     msvcrt = None
 
-from hermes_cli.auth_store_read import read_store_text
-from hermes_constants import secure_parent_dir
+from tavishi_cli.auth_store_read import read_store_text
+from tavishi_constants import secure_parent_dir
 from utils.files import atomic_json_write, atomic_write_bytes
 
 if TYPE_CHECKING:
@@ -43,12 +43,12 @@ _SDK_CLASSES: dict[str, Any] = {}
 _REFRESH_FENCE_TIMEOUT_SECONDS = 60.0
 _FENCE_CONTENTION_ERRNOS = frozenset({errno.EWOULDBLOCK, errno.EAGAIN, errno.EACCES, errno.EDEADLK})
 _TOKEN_DIR_NAME = "mcp-tokens"
-# Marks a client record Hermes wrote from ``oauth.client_id``. A registration response cannot carry it:
+# Marks a client record Tavishi wrote from ``oauth.client_id``. A registration response cannot carry it:
 # the SDK validates it into its model, which drops unknown keys, and ``set_client_info`` writes that.
-_CONFIGURED_CLIENT_MARK = "hermes_configured"
+_CONFIGURED_CLIENT_MARK = "tavishi_configured"
 # The authorization server a saved metadata document was fetched for (the PRM-advertised server). Its
 # ``issuer`` cannot stand in: path-scoped servers on one host may all name that host as their issuer.
-_METADATA_SERVER_KEY = "hermes_server"
+_METADATA_SERVER_KEY = "tavishi_server"
 _BINDING_LOCK_TIMEOUT_SECONDS = 30.0
 _binding_lock_holders: dict[str, threading.local] = {}
 _binding_lock_holders_guard = threading.Lock()
@@ -99,9 +99,9 @@ async def acquire_refresh_fence(path: Path, *, timeout: float = _REFRESH_FENCE_T
     """
     lock_path = _refresh_lock_path(path)
     try:
-        from hermes_constants import mkdir_under_hermes_home
+        from tavishi_constants import mkdir_under_tavishi_home
 
-        mkdir_under_hermes_home(lock_path.parent)
+        mkdir_under_tavishi_home(lock_path.parent)
         secure_parent_dir(lock_path)
         fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
     except OSError as exc:
@@ -170,18 +170,18 @@ def _sdk_class(name: str) -> Any:
             logger.debug("MCP OAuth types not available -- OAuth MCP auth disabled")
     return _SDK_CLASSES.get(name)
 
-def _get_token_dir(hermes_home: str | Path | None = None) -> Path:
-    """``HERMES_HOME/mcp-tokens/`` — per-profile token directory."""
-    from hermes_constants import get_hermes_home
+def _get_token_dir(tavishi_home: str | Path | None = None) -> Path:
+    """``TAVISHI_HOME/mcp-tokens/`` — per-profile token directory."""
+    from tavishi_constants import get_tavishi_home
 
-    return Path(hermes_home if hermes_home is not None else get_hermes_home()) / "mcp-tokens"
+    return Path(tavishi_home if tavishi_home is not None else get_tavishi_home()) / "mcp-tokens"
 
 
 def _safe_filename(name: str) -> str:
     """Sanitize a server name for use as a filename (no path separators)."""
     return re.sub(r"[^\w\-]", "_", name).strip("_")[:128] or "default"
 
-def _cached_client_info(storage: HermesTokenStorage | None) -> dict | None:
+def _cached_client_info(storage: TavishiTokenStorage | None) -> dict | None:
     """The on-disk client registration for *storage*, or None."""
     try:
         info = _read_json(storage._client_info_path()) if storage is not None else None
@@ -190,7 +190,7 @@ def _cached_client_info(storage: HermesTokenStorage | None) -> dict | None:
     return info if isinstance(info, dict) else None
 
 
-def _cached_redirect(storage: HermesTokenStorage | None) -> tuple[str | None, int | None]:
+def _cached_redirect(storage: TavishiTokenStorage | None) -> tuple[str | None, int | None]:
     """``(https proxy URI, loopback callback port)`` from the cached client registration (None when
     absent): a DCR ``client_id`` is bound to its registered redirect URI, so a new random port under
     it gets ``redirect_uri does not match any registered URIs``."""
@@ -228,9 +228,9 @@ def _read_json(path: Path) -> dict | None:
 def _write_json(path: Path, data: dict) -> None:
     """OAuth tokens/client info at 0600 from creation, parent tightened to 0700 (``secure_parent_dir``
     refuses ``/``, top-level dirs and the install tree — #25821, #93050)."""
-    from hermes_constants import mkdir_under_hermes_home
+    from tavishi_constants import mkdir_under_tavishi_home
 
-    mkdir_under_hermes_home(path.parent)
+    mkdir_under_tavishi_home(path.parent)
     secure_parent_dir(path)
     atomic_json_write(path, data, mode=0o600, default=str)
 
@@ -251,14 +251,14 @@ def _model_json(model: Any) -> dict:
     return model.model_dump(mode="json", exclude_none=True)
 
 
-class HermesTokenStorage:
-    """Persist OAuth state as ``HERMES_HOME/mcp-tokens/<server_name>`` + ``.json`` (tokens),
+class TavishiTokenStorage:
+    """Persist OAuth state as ``TAVISHI_HOME/mcp-tokens/<server_name>`` + ``.json`` (tokens),
     ``.client.json`` (client info), ``.meta.json`` (server metadata), ``.cimd-off`` (CIMD refused),
     ``.client-binding.json`` (the authorization server a configured ``oauth.client_id`` is bound to)."""
 
-    def __init__(self, server_name: str, *, hermes_home: str | Path | None = None):
+    def __init__(self, server_name: str, *, tavishi_home: str | Path | None = None):
         self._server_name = _safe_filename(server_name)
-        self._hermes_home = Path(hermes_home) if hermes_home is not None else None
+        self._tavishi_home = Path(tavishi_home) if tavishi_home is not None else None
         self.loaded_issuer: str | None = None
         # Whether the client record ``get_client_info`` last returned is the configured client
         # (``write_configured_client_info``), read in the same load: never a registration of its own.
@@ -270,7 +270,7 @@ class HermesTokenStorage:
         self._bound_issuer: str | None = None
 
     def _path(self, suffix: str) -> Path:
-        return _get_token_dir(self._hermes_home) / f"{self._server_name}{suffix}"
+        return _get_token_dir(self._tavishi_home) / f"{self._server_name}{suffix}"
 
     _tokens_path = partialmethod(_path, ".json")
     _client_info_path = partialmethod(_path, ".client.json")
@@ -284,7 +284,7 @@ class HermesTokenStorage:
         """Cross-process lock over ``.client-binding.json``: every write to it re-reads it under this lock,
         so a provider build recording evidence never replaces a binding another process's sign-in just
         completed, and two first sign-ins cannot both bind."""
-        from hermes_cli.auth import _file_lock  # health: allow PLC0415 -- hermes_cli.auth is heavy; only binding writes need it
+        from tavishi_cli.auth import _file_lock  # health: allow PLC0415 -- tavishi_cli.auth is heavy; only binding writes need it
 
         lock_path = self._client_binding_lock_path()
         with _binding_lock_holders_guard:
@@ -340,8 +340,8 @@ class HermesTokenStorage:
                 data["expires_in"] = _remaining_seconds(self._tokens_path().stat().st_mtime + int(data["expires_in"]))
 
     def _fixup_loaded_tokens(self, data: dict) -> None:
-        # ``hermes_issuer`` is Hermes bookkeeping, not an SDK OAuthToken field: pop before validation.
-        self.loaded_issuer = data.pop("hermes_issuer", None)
+        # ``tavishi_issuer`` is Tavishi bookkeeping, not an SDK OAuthToken field: pop before validation.
+        self.loaded_issuer = data.pop("tavishi_issuer", None)
         self._rebase_expires_in(data)
 
     async def get_tokens(self) -> OAuthToken | None:
@@ -354,7 +354,7 @@ class HermesTokenStorage:
             with contextlib.suppress(TypeError, ValueError, OverflowError):
                 payload["expires_at"] = time.time() + int(payload["expires_in"])
         if self._bound_issuer:
-            payload["hermes_issuer"] = self._bound_issuer
+            payload["tavishi_issuer"] = self._bound_issuer
             self.loaded_issuer = self._bound_issuer
         _write_json(self._tokens_path(), payload)
         logger.debug("OAuth tokens saved for %s", self._server_name)
@@ -364,13 +364,13 @@ class HermesTokenStorage:
         self._bound_issuer = str(issuer) if issuer else None
 
     def stamp_issuer(self, issuer: str) -> None:
-        """Backfill ``hermes_issuer`` onto a pre-binding token file: adopt the currently discovered
+        """Backfill ``tavishi_issuer`` onto a pre-binding token file: adopt the currently discovered
         issuer once instead of forcing a re-login, so the *next* read is protected."""
         try:
             data = _read_json(self._tokens_path())
-            if data is None or data.get("hermes_issuer"):
+            if data is None or data.get("tavishi_issuer"):
                 return
-            data["hermes_issuer"] = str(issuer)
+            data["tavishi_issuer"] = str(issuer)
             _write_json(self._tokens_path(), data)
         except OSError as exc:
             logger.debug("Could not stamp issuer on tokens for %s: %s", self._server_name, exc)
@@ -386,7 +386,7 @@ class HermesTokenStorage:
             if data is None or not data.get("refresh_token"):
                 return
             data.pop("refresh_token", None)
-            data.pop("hermes_issuer", None)
+            data.pop("tavishi_issuer", None)
             self.loaded_issuer = None
             _write_json(self._tokens_path(), data)
         except OSError as exc:
@@ -462,9 +462,9 @@ class HermesTokenStorage:
         the refused client_id. Cleared by ``remove()`` so a fixed document gets a retry."""
         path = self._cimd_rejected_path()
         try:
-            from hermes_constants import mkdir_under_hermes_home
+            from tavishi_constants import mkdir_under_tavishi_home
 
-            mkdir_under_hermes_home(path.parent)
+            mkdir_under_tavishi_home(path.parent)
             path.touch()
         except OSError as exc:
             logger.debug("Could not record CIMD rejection at %s: %s", path, exc)
@@ -491,9 +491,9 @@ class HermesTokenStorage:
                 _write_json(self._client_binding_path(), {"client_id": client_id, "issuer": issuer})
 
     def record_configured_client_evidence(self) -> None:
-        """A client signed in by a Hermes from before bindings existed has no binding, but its sign-in left a
-        record of the server: its tokens' ``hermes_issuer``, else the metadata saved with them (a device
-        sign-in from back then stamped no ``hermes_issuer``). That holds whether or not the client record
+        """A client signed in by a Tavishi from before bindings existed has no binding, but its sign-in left a
+        record of the server: its tokens' ``tavishi_issuer``, else the metadata saved with them (a device
+        sign-in from back then stamped no ``tavishi_issuer``). That holds whether or not the client record
         still carries the ``issuer`` a device login stamped on it. Keep that as evidence
         (``configured_client_evidence``) before a wipe or a rewrite loses it. Never touches an existing
         binding file: the check and the write happen under the binding lock."""
@@ -511,7 +511,7 @@ class HermesTokenStorage:
         client_id = client.get("client_id")
         if not (isinstance(client_id, str) and client_id):
             return
-        recorded = tokens.get("hermes_issuer")
+        recorded = tokens.get("tavishi_issuer")
         if not recorded:
             meta = self.load_oauth_metadata()  # an unreadable cache reads as absent
             recorded = str(meta.issuer) if meta is not None else None
@@ -557,10 +557,10 @@ class HermesTokenStorage:
         self.remove()
         if not snapshot:
             return
-        token_dir = _get_token_dir(self._hermes_home)
-        from hermes_constants import mkdir_under_hermes_home
+        token_dir = _get_token_dir(self._tavishi_home)
+        from tavishi_constants import mkdir_under_tavishi_home
 
-        mkdir_under_hermes_home(token_dir)
+        mkdir_under_tavishi_home(token_dir)
         for fname, data in snapshot.items():
             try:
                 fd = os.open(str(token_dir / fname), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, stat.S_IRUSR | stat.S_IWUSR)
@@ -612,7 +612,7 @@ class HermesTokenStorage:
                 stamp.append((st.st_mtime_ns, st.st_size, st.st_ino))
         return tuple(stamp)
 
-def remove_oauth_tokens(server_name: str, *, hermes_home: str | Path | None = None) -> None:
+def remove_oauth_tokens(server_name: str, *, tavishi_home: str | Path | None = None) -> None:
     """Delete stored OAuth tokens and client info for a server."""
-    HermesTokenStorage(server_name, hermes_home=hermes_home).remove()
+    TavishiTokenStorage(server_name, tavishi_home=tavishi_home).remove()
     logger.info("OAuth tokens removed for '%s'", server_name)

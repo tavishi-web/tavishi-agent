@@ -13,16 +13,16 @@ import { SettingsOwnerContext } from './profile-scope'
 
 // The agent's Memory & Context page: the context engine is a choice among what the backend discovered.
 
-const getHermesConfigRecord = vi.fn()
-const getHermesConfigSchema = vi.fn()
-const saveHermesConfig = vi.fn()
+const getTavishiConfigRecord = vi.fn()
+const getTavishiConfigSchema = vi.fn()
+const saveTavishiConfig = vi.fn()
 
-vi.mock('@/hermes', async () => ({
+vi.mock('@/tavishi', async () => ({
   ...(await vi.importActual<typeof ConfigApi>('@/api/config')),
   profileScopeKey: (scope?: unknown) => (typeof scope === 'string' && scope.trim()) || 'default',
-  getHermesConfigRecord: (profile?: string) => getHermesConfigRecord(profile),
-  getHermesConfigSchema: () => getHermesConfigSchema(),
-  saveHermesConfig: (config: unknown, profile?: string) => saveHermesConfig(config, profile),
+  getTavishiConfigRecord: (profile?: string) => getTavishiConfigRecord(profile),
+  getTavishiConfigSchema: () => getTavishiConfigSchema(),
+  saveTavishiConfig: (config: unknown, profile?: string) => saveTavishiConfig(config, profile),
   getElevenLabsVoices: async () => ({ available: false }),
   getStatus: async () => ({}),
   getTerminalBackends: async () => ({}),
@@ -55,7 +55,7 @@ beforeAll(async () => {
 }, 60_000)
 
 beforeEach(() => {
-  saveHermesConfig.mockResolvedValue({ ok: true })
+  saveTavishiConfig.mockResolvedValue({ ok: true })
 })
 
 afterEach(() => {
@@ -66,8 +66,8 @@ afterEach(() => {
 
 async function openAgentEnginePicker(schemaOptions: string[], engine: unknown = 'compressor') {
   $shellChoice.set(true)
-  getHermesConfigRecord.mockResolvedValue({ context: { engine } })
-  getHermesConfigSchema.mockResolvedValue({
+  getTavishiConfigRecord.mockResolvedValue({ context: { engine } })
+  getTavishiConfigSchema.mockResolvedValue({
     fields: {
       'context.engine': { description: 'Context management engine', options: schemaOptions, type: 'select' }
     }
@@ -104,7 +104,7 @@ it('offers an agent the context engines its backend discovered, on its Memory pa
     await vi.advanceTimersByTimeAsync(700)
 
     await vi.waitFor(() =>
-      expect(saveHermesConfig).toHaveBeenCalledWith(
+      expect(saveTavishiConfig).toHaveBeenCalledWith(
         { context: { engine: 'lcm' } },
         { connectionId: 'local', profile: 'research' }
       )

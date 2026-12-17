@@ -15,7 +15,7 @@ import {
   discoverCloudAgents,
   PORTAL_AGENTS_URL,
   transferAvailable
-} from '@/lib/hermes-cloud-agents'
+} from '@/lib/tavishi-cloud-agents'
 import { hostHas } from '@/lib/host-capabilities'
 import { Archive, CloudUpload } from '@/lib/icons'
 import {
@@ -64,7 +64,7 @@ function UnavailableNote({ copy }: { copy: Copy }) {
   return <p className="mt-2 text-xs text-muted-foreground">{copy.unavailableHere}</p>
 }
 
-/** `hermes backup` of the whole Hermes home, saved to a file the user picks. Off, with the reason,
+/** `tavishi backup` of the whole Tavishi home, saved to a file the user picks. Off, with the reason,
  *  where the backend has no config.yaml to copy (`unavailable`). */
 function BackupCard({
   copy,

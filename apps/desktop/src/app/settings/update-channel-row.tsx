@@ -4,7 +4,7 @@ import { type ReactElement, useState } from 'react'
 import { resolveOwnerNow } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import type { HermesConnection } from '@/global'
+import type { TavishiConnection } from '@/global'
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { triggerHaptic } from '@/lib/haptics'
@@ -35,8 +35,8 @@ import {
 import { ListRow, Pill } from './primitives'
 
 export const CANARY_DOWNLOADS_URL = 'https://hermes-assets.nousresearch.com/releases/canary/index.html'
-export const CANARY_DOCS_URL = 'https://hermesagent.com/docs/getting-started/updating#canary-nightly-builds'
-export const STABLE_DOWNLOADS_URL = 'https://hermesagent.com/'
+export const CANARY_DOCS_URL = 'https://tavishiagent.com/docs/getting-started/updating#canary-nightly-builds'
+export const STABLE_DOWNLOADS_URL = 'https://tavishiagent.com/'
 
 interface SourceUpdateChannelRowProps {
   saved: SourceUpdateChannel
@@ -44,7 +44,7 @@ interface SourceUpdateChannelRowProps {
   title?: string
 }
 
-const connectionScope = (conn: HermesConnection | null): string =>
+const connectionScope = (conn: TavishiConnection | null): string =>
   `${conn?.mode ?? ''}|${conn?.baseUrl ?? ''}|${conn?.connectionId ?? ''}`
 
 function SourceUpdateChannelRow({ saved, target, title }: SourceUpdateChannelRowProps): ReactElement {

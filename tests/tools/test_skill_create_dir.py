@@ -14,10 +14,10 @@ import pytest
 
 @pytest.fixture
 def isolated_home(tmp_path, monkeypatch):
-    """Fresh HERMES_HOME with an empty local skills dir."""
-    home = tmp_path / ".hermes"
+    """Fresh TAVISHI_HOME with an empty local skills dir."""
+    home = tmp_path / ".tavishi"
     (home / "skills").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("TAVISHI_HOME", str(home))
 
     from agent import skill_utils as su
     su._external_dirs_cache_clear()

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The deprecation banner of `hermes dashboard`: shown on every page until dismissed for the session.
+// The deprecation banner of `tavishi dashboard`: shown on every page until dismissed for the session.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { act } from "react";
@@ -32,15 +32,15 @@ describe("DashboardDeprecatedBanner", () => {
     await render();
     const text = banner()?.textContent ?? "";
     expect(text).toContain("deprecated");
-    expect(text).toContain("the gateway's Webapp (`hermes webapp`) and Hermes Desktop replace it");
-    expect(text).toContain("`hermes gateway migrate --backends`");
-    expect(text).not.toContain("hermes update");
+    expect(text).toContain("the gateway's Webapp (`tavishi webapp`) and Tavishi Desktop replace it");
+    expect(text).toContain("`tavishi gateway migrate --backends`");
+    expect(text).not.toContain("tavishi update");
   });
 
   it("shows the preview command even without a translated banner", async () => {
     vi.stubGlobal("localStorage", { getItem: () => "de" });
     await render();
-    expect(banner()?.textContent).toContain("`hermes gateway migrate --backends`");
+    expect(banner()?.textContent).toContain("`tavishi gateway migrate --backends`");
   });
 
   it("stays dismissed for the browser session", async () => {

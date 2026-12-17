@@ -48,7 +48,7 @@ beforeEach(() => {
   FakeWebSocket.openDelayMs = HANDSHAKE_MS
   ;(globalThis as { WebSocket: unknown }).WebSocket = FakeWebSocket
   const off = () => () => undefined
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = {
+  ;(window as { tavishiDesktop?: unknown }).tavishiDesktop = {
     getConnection: vi.fn(async () => remote),
     getGatewayWsUrl: vi.fn(async () => remote.wsUrl),
     getBootProgress: async () => ({ running: true, phase: 'init', progress: 0 }),
@@ -81,7 +81,7 @@ afterEach(() => {
   FakeWebSocket.readyPayload = {}
   vi.useRealTimers()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
-  delete (window as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as { tavishiDesktop?: unknown }).tavishiDesktop
 })
 
 function bootHarness() {
@@ -95,7 +95,7 @@ function bootHarness() {
       handleServerRequest: () => false,
       onConnectionReady: () => undefined,
       onGatewayReady: () => undefined,
-      refreshHermesConfig: async () => void calls.config.push(socketOpen()),
+      refreshTavishiConfig: async () => void calls.config.push(socketOpen()),
       refreshSessions: async () => void calls.sessions.push(socketOpen())
     })
 
@@ -142,7 +142,7 @@ it('a config read from a failed boot attempt cannot overwrite the retry that suc
       handleServerRequest: () => false,
       onConnectionReady: () => undefined,
       onGatewayReady: () => undefined,
-      refreshHermesConfig: (_force, shouldPublish) =>
+      refreshTavishiConfig: (_force, shouldPublish) =>
         new Promise<void>(resolve => {
           const attempt = reads.length
           reads.push(() => {
@@ -183,8 +183,8 @@ it('a config read from a failed boot attempt cannot overwrite the retry that suc
 })
 
 async function bootThenDrop(code?: number) {
-  const revalidate = (window as unknown as { hermesDesktop: { revalidateConnection: ReturnType<typeof vi.fn> } })
-    .hermesDesktop.revalidateConnection
+  const revalidate = (window as unknown as { tavishiDesktop: { revalidateConnection: ReturnType<typeof vi.fn> } })
+    .tavishiDesktop.revalidateConnection
 
   FakeWebSocket.openDelayMs = 0
   bootHarness()
