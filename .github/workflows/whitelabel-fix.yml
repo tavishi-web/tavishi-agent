@@ -1,0 +1,33 @@
+name: White-label fix
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: whitelabel
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore contributors and prepare rebranded .github copy
+        run: |
+          git config user.name "Tavishi Tech"
+          git config user.email "info@tavishi.tech"
+          # 1. Put the contributors folder back exactly as upstream has it
+          git rm -r -q contributors
+          git checkout origin/main -- contributors
+          git commit -m "Restore contributors folder (keep original contributor emails)"
+          # 2. Rebrand a copy of .github (GITHUB_TOKEN may not edit workflow files directly)
+          rm -rf _whitelabel_github
+          cp -r .github _whitelabel_github
+          python3 whitelabel_rebrand.py _whitelabel_github --apply --repo tavishi-web/tavishi-agent | tee report.txt
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat report.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          git add -A
+          git commit -m "Rebranded copy of .github, to be moved into place"
+          git push origin whitelabel
